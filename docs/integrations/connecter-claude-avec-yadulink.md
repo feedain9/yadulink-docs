@@ -17,10 +17,9 @@ Avec Claude connecté à Yadulink, tu peux piloter ce travail depuis une convers
 
 ## Prérequis
 
-- Un compte Yadulink actif.
+- Un compte Yadulink. Tu as 14 jours d'essai si tu découvres Yadulink, et 7 jours offerts si ton essai ou ton abonnement est terminé. Sans carte bancaire.
 - Ton compte LinkedIn connecté dans Yadulink.
-- Un compte Claude avec accès aux connecteurs personnalisés.
-- Une session ouverte sur `https://app.yadulink.com` au moment de l'autorisation.
+- Un compte Claude. Toutes les formules conviennent, même la gratuite.
 
 :::info
 Le connecteur utilise OAuth. Claude te redirige vers Yadulink pour autoriser l'accès, puis récupère uniquement les données et actions disponibles pour ton compte.
@@ -36,51 +35,30 @@ Avant de connecter Claude, assure-toi que LinkedIn est bien synchronisé dans Ya
 
 Cette étape est importante : Claude utilise Yadulink comme passerelle. Si LinkedIn n'est pas connecté dans Yadulink, Claude ne pourra pas préparer correctement tes actions de prospection.
 
-## Connexion pas à pas
+## Connexion en un clic
 
-### Étape 1 - Ouvrir Claude
+1. Clique sur **[Ajouter Yadulink à Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Yadulink&connectorUrl=https%3A%2F%2Fmcp.yadulink.com%2Fmcp%2F)**.
+2. Claude s'ouvre avec le nom et l'adresse de Yadulink déjà remplis. Garde les réglages proposés, puis confirme.
+3. Quand Claude affiche **Connecter**, clique dessus. Il peut le demander tout de suite, ou à ta première demande.
+4. Yadulink s'ouvre : connecte-toi, vérifie le compte utilisé, puis autorise l'accès.
 
-Rends-toi sur [claude.ai](https://claude.ai/) ou ouvre Claude Desktop.
+Le connecteur Yadulink apparaît alors comme connecté dans Claude.
 
-### Étape 2 - Ouvrir les connecteurs
+:::info Formules Team et Enterprise
+Seul un propriétaire de l'organisation peut ajouter le connecteur, dans **Paramètres de l'organisation > Connecteurs**. Chaque membre se connecte ensuite avec son propre compte Yadulink.
+:::
 
-Dans Claude, ouvre **Paramètres > Connecteurs**.
+## Connexion à la main
 
-Sur un compte Team ou Enterprise, le propriétaire de l'espace peut devoir ajouter le connecteur côté organisation avant que chaque utilisateur puisse se connecter individuellement.
+Si le lien ne s'ouvre pas, ajoute Yadulink toi-même :
 
-### Étape 3 - Ajouter Yadulink
+1. Dans Claude, ouvre la [page Connecteurs](https://claude.ai/customize/connectors).
+2. Clique sur **Ajouter**, puis sur **Ajouter un connecteur personnalisé**.
+3. Colle l'adresse `https://mcp.yadulink.com/mcp/`, puis clique sur **Continuer**.
+4. Donne-lui le nom `Yadulink`. Garde les autres réglages proposés : Yadulink n'a pas besoin d'identifiant client.
+5. Clique sur **Ajouter**, puis sur **Connecter** pour autoriser l'accès.
 
-Dans Claude, ajoute un connecteur personnalisé avec les informations suivantes :
-
-| Champ | Valeur |
-| --- | --- |
-| Nom du connecteur | `Yadulink` |
-| URL du connecteur | `https://mcp.yadulink.com/mcp/` |
-| Authentification | OAuth |
-
-Laisse les champs avancés OAuth vides si Claude les affiche : Yadulink supporte l'enregistrement dynamique du client OAuth.
-
-### Étape 4 - Connecter ton compte Yadulink
-
-Après l'ajout du connecteur, clique sur **Connecter** dans Claude.
-
-Claude ouvre une page d'autorisation Yadulink.
-
-### Étape 5 - Accepter la connexion
-
-1. Connecte-toi à Yadulink si ce n'est pas déjà fait.
-2. Vérifie le compte utilisé.
-3. Autorise l'accès demandé.
-
-### Étape 6 - Revenir dans Claude
-
-Quand l'autorisation est terminée, le connecteur Yadulink apparaît comme connecté dans Claude.
-
-### Étape 7 - Vérifier l'état du connecteur
-
-Dans Claude, vérifie que le connecteur est disponible. Le bouton peut passer en **Configurer** ou afficher l'état connecté selon l'interface Claude.
-
-### Étape 8 - Tester avec un premier prompt
+## Faire un premier essai
 
 Commence par une demande simple, puis valide les actions importantes avant exécution :
 
@@ -201,13 +179,13 @@ Si une action échoue ou si tu l'annules, ses crédits te sont rendus.
 
 ### Claude ne voit pas le connecteur
 
-Vérifie que le connecteur est bien ajouté dans **Paramètres > Connecteurs**, puis active-le dans la conversation en cours.
+Vérifie que Yadulink est bien dans [tes connecteurs](https://claude.ai/customize/connectors/yours), puis active-le dans la conversation en cours.
 
 ### Claude dit qu'il ne peut pas publier un post ou répondre à un commentaire
 
 Ta connexion date sans doute d'avant septembre 2026. Elle n'a pas les autorisations ajoutées depuis : tes posts, les commentaires et l'envoi de messages.
 
-1. Dans Claude, ouvre **Paramètres > Connecteurs**.
+1. Dans Claude, ouvre [tes connecteurs](https://claude.ai/customize/connectors/yours).
 2. Clique sur **Yadulink**, puis sur **Déconnecter**.
 3. Clique sur **Connecter** et autorise l'accès.
 
@@ -223,7 +201,7 @@ Retourne dans **Yadulink > Paramètres > Système** et clique sur **Reconnecter 
 
 ### Claude Desktop ne fonctionne pas avec `claude_desktop_config.json`
 
-Pour le serveur MCP distant de Yadulink, ajoute le connecteur depuis **Paramètres > Connecteurs** dans Claude. Le fichier `claude_desktop_config.json` sert aux serveurs MCP locaux, pas à ce connecteur distant.
+Pour le serveur MCP distant de Yadulink, ajoute le connecteur depuis la [page Connecteurs](https://claude.ai/customize/connectors) de Claude. Le fichier `claude_desktop_config.json` sert aux serveurs MCP locaux, pas à ce connecteur distant.
 
 ## Vidéo de démonstration
 

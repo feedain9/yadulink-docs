@@ -53,7 +53,7 @@ Une connexion garde les permissions accordées le jour où tu l'as autorisée. P
 
 ## Clients compatibles
 
-- [Claude](/integrations/connecter-claude-avec-yadulink/)
+- [Claude](/integrations/connecter-claude-avec-yadulink/), ou [ajouter en un clic](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Yadulink&connectorUrl=https%3A%2F%2Fmcp.yadulink.com%2Fmcp%2F)
 - [ChatGPT](/integrations/connecter-chatgpt-avec-yadulink/)
 - Manus, Codex et tout client MCP compatible OAuth : ajoute simplement l'URL du serveur.
 
