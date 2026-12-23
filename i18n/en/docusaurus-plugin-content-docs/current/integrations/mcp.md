@@ -42,12 +42,14 @@ MCP scopes are distinct from REST scopes: they describe what an assistant may do
 | `mcp:self:messages:read` | Read and summarize the LinkedIn inbox |
 | `mcp:self:messages:write` | Send an explicitly confirmed message in an existing conversation |
 | `mcp:self:outreach:read` | Audit lists, sequences and contact priorities |
-| `mcp:self:outreach:write` | Run controlled outreach actions |
-| `mcp:self:content:read` | Read feeds, signals, publications and statistics |
-| `mcp:self:content:write` | Manage publications and run confirmed content actions |
+| `mcp:self:outreach:write` | Run controlled outreach actions and keep the CRM up to date |
+| `mcp:self:content:read` | Read feeds, signals, publications, comments and statistics |
+| `mcp:self:content:write` | Manage publications and feeds, like and comment after confirmation |
 | `mcp:self:credits:read` | Read the API credit balance and the price table |
 
 Any action that touches LinkedIn always asks for an explicit confirmation before running, and stays subject to the same activity limits as the interface.
+
+A connection keeps the permissions granted on the day you authorized it. To add some, disconnect Yadulink in your assistant, then connect it again.
 
 ## Compatible clients
 

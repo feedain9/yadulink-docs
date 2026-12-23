@@ -5,24 +5,22 @@ title: Connecter ChatGPT avec Yadulink
 
 # Connecter ChatGPT avec Yadulink
 
-Yadulink peut être connecté à ChatGPT via le serveur MCP distant Yadulink. Une fois l'app créée dans ChatGPT, tu peux demander à ChatGPT d'utiliser Yadulink pour analyser ton activité LinkedIn, préparer des briefs prospects, trouver des leads ou piloter une séquence après validation.
+Tu peux demander à ChatGPT d'utiliser Yadulink pour analyser ton activité LinkedIn, préparer un brief prospect, trouver des leads ou piloter une séquence après validation.
 
-La principale différence avec Claude : dans ChatGPT, tu dois activer le **Mode développeur**, puis créer une app personnalisée depuis les paramètres.
+Il y a deux façons de connecter ChatGPT :
 
-:::info
-Le badge du Mode développeur indique que tu ajoutes une app personnalisée. Il n'y a pas de risque particulier tant que tu utilises l'URL officielle Yadulink et que tu valides les actions importantes avant exécution.
-:::
+| | Plugin officiel | App personnalisée |
+| --- | --- | --- |
+| Installation | En deux clics | Il faut activer le **Mode développeur** |
+| Prospection, listes, séquences, lecture de la messagerie, CRM | Oui | Oui |
+| Posts, commentaires, fils d'actu, envoi de messages | Pas encore | Oui |
 
 ## Prérequis
 
 - Un compte Yadulink actif.
 - Ton compte LinkedIn connecté dans Yadulink.
-- Un compte ChatGPT avec accès aux apps MCP et au Mode développeur.
+- Un compte ChatGPT avec accès aux plugins, ou au Mode développeur pour l'app personnalisée.
 - Une session ouverte sur `https://app.yadulink.com` au moment de l'autorisation.
-
-:::note
-Les apps MCP dans ChatGPT sont encore en bêta côté OpenAI. Selon ton plan ChatGPT et ton espace de travail, l'accès peut nécessiter un compte Business, Enterprise ou Edu, ou une activation par un administrateur.
-:::
 
 ## Vérifier la connexion LinkedIn dans Yadulink
 
@@ -34,7 +32,24 @@ Avant de connecter ChatGPT, vérifie que LinkedIn est bien synchronisé dans Yad
 
 ChatGPT utilise Yadulink comme passerelle vers tes données et actions LinkedIn. Si LinkedIn n'est pas connecté dans Yadulink, les actions de prospection ne pourront pas fonctionner correctement.
 
-## Connexion pas à pas
+## Installer le plugin officiel
+
+1. Ouvre la [fiche Yadulink dans ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a99bf59c76081919cbfbfb71d6c5a34).
+2. Clique sur **Installer le plug-in**.
+3. Clique sur **Connecter Yadulink**, connecte-toi à ton compte Yadulink, vérifie les accès demandés, puis autorise ChatGPT.
+4. De retour dans ChatGPT, demande-lui d'utiliser Yadulink pour résumer tes priorités du jour.
+
+## Créer une app personnalisée
+
+Choisis cette voie si tu veux aussi écrire tes posts, répondre à tes commentaires ou envoyer des messages depuis ChatGPT.
+
+:::info
+Le badge du Mode développeur indique que tu ajoutes une app personnalisée. Il n'y a pas de risque particulier tant que tu utilises l'URL officielle Yadulink et que tu valides les actions importantes avant exécution.
+:::
+
+:::note
+Les apps MCP dans ChatGPT sont encore en bêta côté OpenAI. Selon ton plan ChatGPT et ton espace de travail, l'accès peut nécessiter un compte Business, Enterprise ou Edu, ou une activation par un administrateur.
+:::
 
 ### Étape 1 - Ouvrir les paramètres ChatGPT
 
@@ -111,7 +126,10 @@ Selon les autorisations disponibles sur ton compte, ChatGPT peut notamment :
 - repérer les opportunités chaudes oubliées ;
 - prévisualiser une recherche LinkedIn avant import ;
 - créer une liste de contacts et préparer une séquence si tu le demandes explicitement ;
-- analyser les performances d'une séquence et proposer des améliorations.
+- analyser les performances d'une séquence et proposer des améliorations ;
+- tenir ton CRM à jour : statut, note, étiquettes, réponse gardée en brouillon.
+
+Avec une app personnalisée, ChatGPT peut faire tout ce que [Claude fait avec Yadulink](/integrations/connecter-claude-avec-yadulink/#ce-que-claude-peut-faire-avec-yadulink) : posts, commentaires, fils d'actu et envoi de messages.
 
 ## Bonnes pratiques
 
@@ -121,6 +139,10 @@ Selon les autorisations disponibles sur ton compte, ChatGPT peut notamment :
 - Désactive l'app dans les conversations qui n'ont pas besoin d'accéder à Yadulink.
 
 ## Résoudre les problèmes courants
+
+### ChatGPT dit qu'il ne peut pas publier un post ou envoyer un message
+
+Tu utilises le plugin officiel, qui ne donne pas encore ces accès. Crée une [app personnalisée](#créer-une-app-personnalisée), ou connecte [Claude](/integrations/connecter-claude-avec-yadulink/).
 
 ### Je ne vois pas le Mode développeur
 
