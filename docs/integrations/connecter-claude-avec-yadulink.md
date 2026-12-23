@@ -7,7 +7,7 @@ title: Connecter Claude avec Yadulink
 
 Yadulink expose un serveur MCP distant qui permet à Claude d'accéder à tes données Yadulink et de piloter tes actions de prospection LinkedIn depuis une conversation Claude.
 
-Une fois le connecteur activé, tu peux demander à Claude de préparer un brief prospect, analyser tes séquences, repérer les priorités de contact du jour ou lancer une recherche de leads structurée dans Yadulink.
+Une fois le connecteur activé, tu peux demander à Claude de préparer un brief prospect, d'analyser tes séquences, de repérer les contacts prioritaires du jour, d'écrire et de programmer tes posts ou de répondre à tes commentaires.
 
 ## Pourquoi connecter Claude à Yadulink ?
 
@@ -122,18 +122,73 @@ Trouve des VP Sales dans des SaaS B2B en France, prévisualise la recherche, pui
 À partir de mes meilleures conversations, déduis l'ICP qui répond le mieux et propose une nouvelle recherche LinkedIn.
 ```
 
+```text
+Lis mes 10 derniers posts LinkedIn et écris le prochain dans le même style. Mentionne Marie Dupont.
+```
+
+```text
+Quels commentaires attendent ma réponse sous mon dernier post ? Prépare une réponse pour chacun.
+```
+
+```text
+Crée un fil d'actu avec ces cinq profils LinkedIn, puis montre-moi leurs derniers posts.
+```
+
 ## Ce que Claude peut faire avec Yadulink
 
-Selon les autorisations de ton compte, Claude peut notamment :
+**Prospection**
 
-- lire ton profil Yadulink et l'état de connexion LinkedIn ;
-- résumer tes statistiques de messages, visites, connexions et taux de réponse ;
-- préparer un brief avant une conversation avec un prospect ;
-- trouver des opportunités chaudes oubliées ;
-- repérer les fuites dans ton pipeline de prospection ;
-- prévisualiser une recherche de leads avant import ;
-- créer une liste de contacts et lancer une séquence si tu le demandes explicitement ;
-- proposer des améliorations ou des tests A/B sur une séquence existante.
+- te dire qui contacter aujourd'hui et retrouver les opportunités oubliées ;
+- préparer un brief avant un échange avec un prospect ;
+- prévisualiser une recherche de leads, puis créer la liste ;
+- préparer une séquence, la lancer, la mettre en pause ou la reprendre ;
+- montrer où tes séquences perdent des prospects et proposer des améliorations.
+
+**Messagerie et CRM**
+
+- résumer ta boîte LinkedIn et lire une conversation ;
+- préparer une réponse, la laisser en brouillon dans ton inbox ou l'envoyer ;
+- changer le statut d'un contact, ajouter une note ou une étiquette ;
+- lister tous les contacts d'un statut, avec leur date de relance et leur dernier message.
+
+**Posts**
+
+- écrire un post, le garder en brouillon, le programmer ou le publier ;
+- ajouter jusqu'à 20 images, un PDF ou une vidéo MP4, et jusqu'à 3 commentaires épinglés ;
+- mentionner une personne ou une page dans le post ou dans un commentaire ;
+- lire tes posts et leurs statistiques, même ceux que tu as publiés directement sur LinkedIn.
+
+**Commentaires et fils d'actu**
+
+- lire les commentaires d'un post et y répondre, au bon endroit ;
+- aimer ou commenter un post ;
+- créer un fil d'actu avec les personnes à suivre, puis lire leurs derniers posts.
+
+Rien ne part sur LinkedIn sans ton accord. Quand une action ne peut pas partir tout de suite, par exemple en dehors de tes horaires d'envoi, Yadulink la prévoit et elle part toute seule. Demande à Claude de te montrer ce qui est prévu ou de l'annuler.
+
+## Mentionner quelqu'un
+
+Donne simplement le nom de la personne ou de la page. Claude cherche le profil sur LinkedIn. S'il en trouve plusieurs, il te demande lequel choisir. Tu peux aussi lui donner le lien du profil.
+
+## Ajouter un fichier de ton ordinateur
+
+Claude voit une image collée dans la conversation, mais il ne peut pas l'envoyer lui-même. Demande-lui un lien d'envoi : il te donne une page où déposer tes images, ton PDF ou ta vidéo. Dis-lui ensuite de les ajouter au post.
+
+## Ce que coûtent les actions
+
+Ton abonnement comprend 250 crédits par mois. Lire ce qui est déjà dans Yadulink, écrire un brouillon ou modifier ton CRM ne coûte rien.
+
+| Action demandée à Claude | Crédits |
+| --- | ---: |
+| Aimer un post ou visiter un profil | 2 |
+| Lire sur LinkedIn une page de commentaires, les posts d'un profil ou la suite d'un fil d'actu | 2 |
+| Commenter ou répondre à un commentaire | 8 |
+| Envoyer un message ou une invitation | 10 |
+| Publier un post | 10 |
+| Créer une liste | 1, plus 1 par contact |
+| Préparer une séquence | 5 |
+
+Si une action échoue ou si tu l'annules, ses crédits te sont rendus.
 
 ## Bonnes pratiques
 
@@ -147,6 +202,16 @@ Selon les autorisations de ton compte, Claude peut notamment :
 ### Claude ne voit pas le connecteur
 
 Vérifie que le connecteur est bien ajouté dans **Paramètres > Connecteurs**, puis active-le dans la conversation en cours.
+
+### Claude dit qu'il ne peut pas publier un post ou répondre à un commentaire
+
+Ta connexion date sans doute d'avant septembre 2026. Elle n'a pas les autorisations ajoutées depuis : tes posts, les commentaires et l'envoi de messages.
+
+1. Dans Claude, ouvre **Paramètres > Connecteurs**.
+2. Clique sur **Yadulink**, puis sur **Déconnecter**.
+3. Clique sur **Connecter** et autorise l'accès.
+
+Tes listes, tes séquences et tes conversations ne bougent pas.
 
 ### L'autorisation tourne en boucle
 

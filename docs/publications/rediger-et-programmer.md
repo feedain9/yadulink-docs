@@ -27,3 +27,7 @@ Tu peux joindre jusqu’à **20 images** dans une publication (JPEG, PNG, GIF ou
 
 Une publication contient soit des images, soit un seul PDF, soit une seule vidéo. Ces types ne peuvent pas être mélangés.
 :::
+
+## Écrire un post depuis Claude
+
+Si Claude est [connecté à Yadulink](/integrations/connecter-claude-avec-yadulink/), il peut écrire le post, le garder en brouillon, le programmer ou le publier. Tu retrouves le même post dans Yadulink, avec ses médias, ses mentions et ses commentaires épinglés.
