@@ -93,6 +93,10 @@ Analyse les fuites de mes séquences sur les 30 derniers jours et propose les tr
 ```
 
 ```text
+Montre-moi les messages de ma séquence « Fondateurs SaaS ». Propose une première relance plus courte et attends ma validation.
+```
+
+```text
 Trouve des VP Sales dans des SaaS B2B en France, prévisualise la recherche, puis attends ma validation avant l'import.
 ```
 
@@ -120,6 +124,7 @@ Crée un fil d'actu avec ces cinq profils LinkedIn, puis montre-moi leurs dernie
 - préparer un brief avant un échange avec un prospect ;
 - prévisualiser une recherche de leads, puis créer la liste ;
 - préparer une séquence, la lancer, la mettre en pause ou la reprendre ;
+- changer les textes et les délais d'une séquence, même déjà lancée ;
 - montrer où tes séquences perdent des prospects et proposer des améliorations.
 
 **Messagerie et CRM**
@@ -143,6 +148,16 @@ Crée un fil d'actu avec ces cinq profils LinkedIn, puis montre-moi leurs dernie
 - créer un fil d'actu avec les personnes à suivre, puis lire leurs derniers posts.
 
 Rien ne part sur LinkedIn sans ton accord. Quand une action ne peut pas partir tout de suite, par exemple en dehors de tes horaires d'envoi, Yadulink la prévoit et elle part toute seule. Demande à Claude de te montrer ce qui est prévu ou de l'annuler.
+
+## Modifier une séquence déjà lancée
+
+Demande à Claude de changer le texte d'un message, d'une relance ou d'une note d'invitation. Il te montre le nouveau texte et attend ton accord. Tu n'as pas besoin de mettre la séquence en pause.
+
+- **Le nouveau texte** sert pour tous les messages qui ne sont pas encore partis. Les messages déjà envoyés ne changent pas.
+- **Le nouveau délai** sert pour les contacts qui terminent l'étape à partir de maintenant. Ceux qui attendent déjà gardent leur date.
+- **Les étapes** d'une séquence lancée ne peuvent pas être ajoutées ni supprimées.
+
+Si ta séquence a des branches, Claude peut changer ses textes, mais pas ses délais.
 
 ## Mentionner quelqu'un
 
