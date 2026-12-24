@@ -16,3 +16,9 @@ Les personnes qui aiment ou commentent tes publications sont déjà sensibilisé
 3. Active l'automatisation
 
 Tu peux suivre les profils qui ont été ajoutés et engagés.
+
+## Quand partent les invitations
+
+Une invitation part pendant tes horaires d'envoi. LinkedIn limite le nombre d'invitations par jour et par semaine : quand la limite est atteinte, la personne attend son tour, 10 jours au maximum.
+
+Si tu as une séquence active, ses invitations passent d'abord. Celles qui attendent partent en fin de journée.
