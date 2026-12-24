@@ -38,7 +38,7 @@ Cette étape est importante : Claude utilise Yadulink comme passerelle. Si Linke
 ## Connexion en un clic
 
 1. Clique sur **[Ajouter Yadulink à Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Yadulink&connectorUrl=https%3A%2F%2Fmcp.yadulink.com%2Fmcp%2F)**.
-2. Claude s'ouvre avec le nom et l'adresse de Yadulink déjà remplis. Garde les réglages proposés, puis confirme.
+2. Claude s'ouvre avec le nom et l'adresse de Yadulink déjà remplis. Garde les réglages proposés, puis confirme. S'il te demande une méthode de connexion, choisis **OAuth**.
 3. Quand Claude affiche **Connecter**, clique dessus. Il peut le demander tout de suite, ou à ta première demande.
 4. Yadulink s'ouvre : connecte-toi, vérifie le compte utilisé, puis autorise l'accès.
 
@@ -55,7 +55,7 @@ Si le lien ne s'ouvre pas, ajoute Yadulink toi-même :
 1. Dans Claude, ouvre la [page Connecteurs](https://claude.ai/customize/connectors).
 2. Clique sur **Ajouter**, puis sur **Ajouter un connecteur personnalisé**.
 3. Colle l'adresse `https://mcp.yadulink.com/mcp/`, puis clique sur **Continuer**.
-4. Donne-lui le nom `Yadulink`. Garde les autres réglages proposés : Yadulink n'a pas besoin d'identifiant client.
+4. Donne-lui le nom `Yadulink`. La méthode de connexion est **OAuth**. Garde les autres réglages proposés : Yadulink n'a pas besoin d'identifiant client.
 5. Clique sur **Ajouter**, puis sur **Connecter** pour autoriser l'accès.
 
 ## Faire un premier essai
@@ -180,6 +180,16 @@ Si une action échoue ou si tu l'annules, ses crédits te sont rendus.
 ### Claude ne voit pas le connecteur
 
 Vérifie que Yadulink est bien dans [tes connecteurs](https://claude.ai/customize/connectors/yours), puis active-le dans la conversation en cours.
+
+### Yadulink est dans Claude, mais il n'affiche aucun outil
+
+Ton compte Yadulink n'est pas lié à Claude. Cela peut arriver aux connecteurs ajoutés en novembre ou en décembre 2026. Depuis le 24 décembre 2026, Yadulink demande la connexion dès le départ, mais Claude ne permet pas de modifier un connecteur déjà ajouté. Il faut donc le remettre :
+
+1. Dans Claude, ouvre [tes connecteurs](https://claude.ai/customize/connectors/yours).
+2. Clique sur **Yadulink**, ouvre le menu à trois points, puis clique sur **Supprimer**.
+3. [Ajoute Yadulink à Claude](#connexion-en-un-clic) de nouveau et autorise l'accès.
+
+Tes listes, tes séquences et tes conversations ne bougent pas.
 
 ### Claude dit qu'il ne peut pas publier un post ou répondre à un commentaire
 
