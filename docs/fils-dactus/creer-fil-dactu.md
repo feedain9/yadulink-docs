@@ -27,6 +27,6 @@ Tu peux également ajouter des profils depuis une liste de contacts. Les membres
 Un feed personnalisé accepte jusqu’à **100 membres**.
 :::
 
-## Créer un fil d'actu depuis Claude
+## Créer un fil d'actu depuis Claude ou ChatGPT
 
-Si Claude est [connecté à Yadulink](/integrations/connecter-claude-avec-yadulink/), demande-lui de créer le fil. Donne-lui les liens LinkedIn des personnes, 20 à la fois, ou le nom d'une de tes listes de contacts. Il peut aussi renommer un fil, ajouter ou retirer des personnes, et le supprimer.
+Si [Claude](/integrations/connecter-claude-avec-yadulink/) ou [ChatGPT](/integrations/connecter-chatgpt-avec-yadulink/) est connecté à Yadulink, demande-lui de créer le fil. Donne-lui les liens LinkedIn des personnes, 20 à la fois, ou le nom d'une de tes listes de contacts. Il peut aussi renommer un fil, ajouter ou retirer des personnes, et le supprimer.
