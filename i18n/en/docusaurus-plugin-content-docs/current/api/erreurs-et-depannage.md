@@ -29,10 +29,11 @@ Every response carries an `X-Request-ID` header. Keep it: it is what lets suppor
 | ---: | --- |
 | `400` | Invalid request, wrong payload or missing parameter |
 | `401` | Missing authentication or invalid API key |
-| `403` | Access refused: missing scope, subscription required or suspended account |
+| `402` | Not enough credits, or subscription required |
+| `403` | Access refused: missing scope, LinkedIn not connected or suspended API access |
 | `404` | Resource not found |
-| `409` | Conflict, for example an idempotency key reused with a different payload |
-| `429` | Too many requests, or a temporarily unavailable budget |
+| `409` | Conflict: idempotency key reused with a different payload, action already planned or already done |
+| `429` | Too many requests, or no place left in the next 7 days for this LinkedIn action |
 | `5xx` | Temporary error on the Yadulink side |
 
 ## Frequent errors
@@ -43,7 +44,9 @@ Every response carries an `X-Request-ID` header. Keep it: it is what lets suppor
 | `subscription_required` | Yadulink subscription inactive | Reactivate the subscription |
 | `insufficient_scope` | The key lacks the required scope | Create a key with the right scopes |
 | `insufficient_api_credits` | Available balance too low | Buy credits or lower the volume |
-| `public_action_budget_unavailable` | Safety budget reached | Wait, or slow the pace down |
+| `action_queue_full` | No place left in the next 7 days for this LinkedIn action | Wait, or lower the volume |
+| `action_already_planned` | The same action is already planned for this person | Nothing to do, or cancel the first one |
+| `send_connection_request_already_done`, `send_message_already_done` | Person already invited or already contacted | Add `if_refused` or `if_contacted`, see [Actions and jobs](/api/actions-et-jobs/) |
 | `linkedin_account_required` | LinkedIn is not connected | Reconnect LinkedIn in Yadulink |
 | `idempotency_key_reused` | Same idempotency key used with a different payload | Generate a different key |
 | `public_action_jobs_disabled` | Action jobs temporarily unavailable | Retry later |
@@ -51,7 +54,7 @@ Every response carries an `X-Request-ID` header. Keep it: it is what lets suppor
 | `public_api_suspended` | API access suspended | Contact the Yadulink team |
 | `unknown_action` | Unknown action operation | Read `GET /actions` |
 | `unknown_operation` | Unknown credit operation | Call `POST /credits/quote` with a valid operation |
-| `rate_limit_exceeded` | More than 100 requests in the current minute | Honor `Retry-After`, space the calls out |
+| `rate_limit_exceeded` | More than 300 requests in the current minute | Honor `Retry-After`, space the calls out |
 
 ## Diagnose an API key
 
@@ -93,8 +96,7 @@ If a job never finishes:
 1. Read `GET /jobs/{job_id}`.
 2. Look at `status`.
 3. Look at `error.code` if the job is `failed`.
-4. Look at `retry_after_at` if the job was rescheduled.
-5. Check the budget with `GET /actions`.
+4. Look at `planned_for` if the job is `queued`: it is the date the action leaves.
 
 ```bash
 curl https://app.yadulink.com/api/v1/jobs/job_123 \

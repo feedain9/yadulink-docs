@@ -100,7 +100,7 @@ Apply these rules:
 - Store the key in n8n credentials, an environment variable or a secrets vault.
 - Create a different key per tool or per environment.
 - Grant only the scopes you need.
-- Revoke an exposed key immediately.
+- Revoke an exposed key immediately. Its webhooks stop and its planned actions are canceled with it.
 - Never send the key in a URL or a log.
 
 ## Idempotency
@@ -118,6 +118,7 @@ Rules:
 
 - Same method, same path and same body with the same key: Yadulink replays the first response.
 - Same key with a different body: Yadulink returns `idempotency_key_reused`.
+- A refused request leaves its key free: send it again later, or corrected.
 - Idempotency is recommended on `POST`, `PUT`, `PATCH` and `DELETE`.
 
 Useful patterns in n8n:
@@ -141,7 +142,7 @@ curl https://app.yadulink.com/api/v1/leads \
     "full_name": "Ada Lovelace",
     "company_name": "Analytical Engines",
     "position": "Founder",
-    "linkedin_url": "https://www.linkedin.com/in/example"
+    "link": "https://www.linkedin.com/in/example"
   }'
 ```
 

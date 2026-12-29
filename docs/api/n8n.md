@@ -148,9 +148,8 @@ Cas d'usage : créer un lead puis visiter son profil.
 1. Node déclencheur : webhook n8n, CRM, Google Sheets ou autre source.
 2. Node Yadulink : créer ou mettre à jour le lead.
 3. Node Yadulink : `Action > Create Job`.
-4. Node Wait : attendre quelques minutes si vous poller.
-5. Node Yadulink : `Job > Get`.
-6. Brancher selon `data.status`.
+4. La réponse donne `planned_for`, la date à laquelle l'action part. Voir [Quand l'action part](/api/actions-et-jobs/#quand-laction-part).
+5. Pour la suite, un second workflow démarre avec `Yadulink Trigger` et branche selon `data.status`.
 
 Statuts possibles :
 
@@ -160,7 +159,7 @@ Statuts possibles :
 - `failed`
 - `canceled`
 
-Préférez un trigger webhook pour éviter de poller trop souvent.
+L'action peut partir le lendemain : n'attendez pas son résultat dans le même workflow.
 
 ## Workflow recommandé : recevoir les résultats par webhook
 
@@ -221,9 +220,10 @@ Bonnes pratiques :
 | `subscription_required` | Abonnement inactif | Réactiver Yadulink |
 | `insufficient_scope` | Scope manquant | Recréer une clé avec le bon preset |
 | `insufficient_api_credits` | Solde trop bas | Acheter des crédits ou réduire le volume |
-| `public_action_budget_unavailable` | Budget action atteint | Ajouter un Wait ou relancer plus tard |
+| `action_queue_full` | Plus de place dans les 7 jours pour cette action | Relancer plus tard ou réduire le volume |
 | `linkedin_account_required` | LinkedIn non connecté | Reconnecter LinkedIn dans Yadulink |
 | `idempotency_key_reused` | Même clé avec payload différent | Corriger la clé d'idempotence |
+| `rate_limit_exceeded` | Plus de 300 requêtes dans la minute | Ajouter un Wait entre les items |
 
 ## Checklist de production
 
@@ -234,4 +234,4 @@ Bonnes pratiques :
 - Garder la clé API dans les credentials n8n.
 - Ajouter un Wait dans les boucles.
 - Ne pas lancer deux workflows qui contactent le même lead en même temps.
-- Prévoir une branche d'erreur pour `insufficient_api_credits` et `public_action_budget_unavailable`.
+- Prévoir une branche d'erreur pour `insufficient_api_credits` et `action_queue_full`.

@@ -120,6 +120,7 @@ curl https://app.yadulink.com/api/v1/lists \
 | `POST` | `/leads` | `leads:write` | 1 | Yes | Create a lead |
 | `PUT` | `/leads/{lead_id}` | `leads:write` | 1 | Yes | Update a lead |
 | `DELETE` | `/leads/{lead_id}` | `leads:write` | 1 | Yes | Delete a lead |
+| `GET` | `/statuses` | `leads:read` | 0 | No | List the statuses of the account |
 
 ### Example: create a lead
 
@@ -134,15 +135,32 @@ curl https://app.yadulink.com/api/v1/leads \
     "full_name": "Ada Lovelace",
     "company_name": "Analytical Engines",
     "position": "Founder",
-    "linkedin_url": "https://www.linkedin.com/in/example",
-    "email": "ada@example.com"
+    "link": "https://www.linkedin.com/in/example",
+    "if_exists": "update"
   }'
 ```
+
+`if_exists` avoids duplicates when the list already has this LinkedIn address:
+
+| Value | Effect |
+| --- | --- |
+| `create` | Adds a second lead. This is the default |
+| `update` | Completes the existing lead with the fields you fill in |
+| `keep` | Leaves the existing lead as it is |
+
+Give the `status` by its name, as in `GET /statuses`. An unknown status is refused, with the list of the statuses of the account.
 
 ### Search leads
 
 ```bash
 curl "https://app.yadulink.com/api/v1/leads/search?q=founder&per_page=25" \
+  -H "Authorization: Bearer yd_your_api_key"
+```
+
+To find a person by their LinkedIn profile, use `GET /leads` with `linkedin_url`. The address can be written in several ways, with or without `www`:
+
+```bash
+curl "https://app.yadulink.com/api/v1/leads?linkedin_url=linkedin.com/in/example" \
   -H "Authorization: Bearer yd_your_api_key"
 ```
 

@@ -142,9 +142,8 @@ Create a lead, then visit their profile.
 1. Trigger node: n8n webhook, CRM, Google Sheets or any other source.
 2. Yadulink node: create or update the lead.
 3. Yadulink node: `Action > Create Job`.
-4. Wait node: a few minutes if you poll.
-5. Yadulink node: `Job > Get`.
-6. Branch on `data.status`.
+4. The answer gives `planned_for`, the date the action leaves. See [When the action leaves](/api/actions-et-jobs/#when-the-action-leaves).
+5. For what comes next, a second workflow starts with `Yadulink Trigger` and branches on `data.status`.
 
 Possible statuses:
 
@@ -154,7 +153,7 @@ Possible statuses:
 - `failed`
 - `canceled`
 
-Prefer a webhook trigger over frequent polling.
+The action may leave the next day: do not wait for its result in the same workflow.
 
 ## Recommended workflow: receive results over webhook
 
@@ -211,10 +210,10 @@ Good practice:
 | `subscription_required` | Subscription inactive | Reactivate Yadulink |
 | `insufficient_scope` | Missing scope | Recreate a key with the right preset |
 | `insufficient_api_credits` | Balance too low | Buy credits or lower the volume |
-| `public_action_budget_unavailable` | Action budget reached | Add a Wait, or run later |
+| `action_queue_full` | No place left in the next 7 days for this action | Run later, or lower the volume |
 | `linkedin_account_required` | LinkedIn not connected | Reconnect LinkedIn in Yadulink |
 | `idempotency_key_reused` | Same key, different payload | Fix the idempotency key |
-| `rate_limit_exceeded` | More than 100 requests in a minute | Add a Wait between items |
+| `rate_limit_exceeded` | More than 300 requests in a minute | Add a Wait between items |
 
 ## Production checklist
 
@@ -225,4 +224,4 @@ Good practice:
 - Keep the API key in the n8n credentials.
 - Add a Wait inside loops.
 - Do not run two workflows that contact the same lead at once.
-- Add an error branch for `insufficient_api_credits` and `public_action_budget_unavailable`.
+- Add an error branch for `insufficient_api_credits` and `action_queue_full`.

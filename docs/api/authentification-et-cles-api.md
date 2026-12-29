@@ -100,7 +100,7 @@ Appliquez ces règles :
 - Stockez la clé dans les credentials n8n, une variable d'environnement ou un coffre de secrets.
 - Créez une clé différente par outil ou environnement.
 - Donnez uniquement les scopes nécessaires.
-- Révoquez immédiatement une clé exposée.
+- Révoquez immédiatement une clé exposée. Ses webhooks s'arrêtent et ses actions prévues sont annulées avec elle.
 - N'envoyez jamais la clé dans une URL ou un log.
 
 ## Idempotence
@@ -118,6 +118,7 @@ Règles appliquées :
 
 - Même méthode, même chemin et même body avec la même clé : Yadulink rejoue la première réponse.
 - Même clé avec un body différent : Yadulink renvoie `idempotency_key_reused`.
+- Une requête refusée laisse sa clé libre : renvoyez-la plus tard ou corrigée.
 - L'idempotence est recommandée sur `POST`, `PUT`, `PATCH` et `DELETE`.
 
 Exemples utiles dans n8n :
@@ -141,7 +142,7 @@ curl https://app.yadulink.com/api/v1/leads \
     "full_name": "Ada Lovelace",
     "company_name": "Analytical Engines",
     "position": "Founder",
-    "linkedin_url": "https://www.linkedin.com/in/example"
+    "link": "https://www.linkedin.com/in/example"
   }'
 ```
 
