@@ -87,7 +87,7 @@ curl https://app.yadulink.com/api/v1/actions/send_connection_request/jobs \
   -H "Idempotency-Key: connection-request-lead-123" \
   -d '{
     "lead_id": 123,
-    "note": "Bonjour Ada, votre travail sur les moteurs analytiques m'intéresse beaucoup."
+    "note": "Bonjour Ada, votre travail sur les moteurs analytiques me parle beaucoup."
   }'
 ```
 

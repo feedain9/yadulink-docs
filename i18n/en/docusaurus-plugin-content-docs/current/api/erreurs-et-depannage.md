@@ -108,7 +108,8 @@ If you no longer need the job:
 ```bash
 curl https://app.yadulink.com/api/v1/jobs/job_123/cancel \
   -X POST \
-  -H "Authorization: Bearer yd_your_api_key"
+  -H "Authorization: Bearer yd_your_api_key" \
+  -H "Idempotency-Key: cancel-job-123"
 ```
 
 ## Diagnose a webhook

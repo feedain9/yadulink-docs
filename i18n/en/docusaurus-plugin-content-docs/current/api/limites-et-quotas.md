@@ -18,6 +18,8 @@ Three different mechanisms can refuse or delay a call. They do not replace or co
 
 Each API key gets **300 requests per minute**, however many tools or servers use it. The window is aligned to the clock minute rather than sliding: the counter resets when the minute changes.
 
+A key cannot send more than **15 requests in the same second** either. The API then answers `429` with `{"detail": "Too many requests."}`: wait one second.
+
 When the limit is hit, the API returns `429` with a `Retry-After` header giving the seconds until the next window.
 
 ```json

@@ -18,6 +18,8 @@ Trois mécanismes différents peuvent refuser ou retarder un appel. Ils ne se re
 
 Chaque clé API dispose de **300 requêtes par minute**, quel que soit le nombre d'outils ou de serveurs qui l'utilisent. La fenêtre est calée sur la minute d'horloge, pas glissante : le compteur repart à zéro au changement de minute.
 
+Une clé ne peut pas non plus envoyer plus de **15 requêtes dans la même seconde**. L'API répond alors `429` avec `{"detail": "Too many requests."}` : attendez une seconde.
+
 Quand la limite est atteinte, l'API renvoie `429` avec l'en-tête `Retry-After` indiquant le nombre de secondes jusqu'à la fenêtre suivante.
 
 ```json
