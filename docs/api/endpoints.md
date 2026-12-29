@@ -95,7 +95,7 @@ curl https://app.yadulink.com/api/v1/credits/balance \
 | `GET` | `/lists/{list_id}` | `lists:read` | 0 | Non | Lire une liste |
 | `PUT` | `/lists/{list_id}` | `lists:write` | 1 | Oui | Modifier une liste |
 | `DELETE` | `/lists/{list_id}` | `lists:write` | 1 | Oui | Supprimer une liste |
-| `GET` | `/lists/{list_id}/leads` | `leads:read` | 0 | Non | Lister les leads d'une liste |
+| `GET` | `/lists/{list_id}/leads` | `lists:read` | 0 | Non | Lister les leads d'une liste |
 
 ### Exemple : créer une liste
 
@@ -120,7 +120,7 @@ curl https://app.yadulink.com/api/v1/lists \
 | `POST` | `/leads` | `leads:write` | 1 | Oui | Créer un lead |
 | `PUT` | `/leads/{lead_id}` | `leads:write` | 1 | Oui | Modifier un lead |
 | `DELETE` | `/leads/{lead_id}` | `leads:write` | 1 | Oui | Supprimer un lead |
-| `GET` | `/statuses` | `leads:read` | 0 | Non | Lister les statuts du compte |
+| `GET` | `/statuses` | `lists:read` | 0 | Non | Lister les statuts du compte |
 
 ### Exemple : créer un lead
 
