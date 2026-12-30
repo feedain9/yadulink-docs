@@ -57,11 +57,14 @@ To answer a message you received, choose the person by **Conversation ID**, with
 
 If the person writes to you before the message leaves, it is not sent.
 
-## If Yadulink refuses an action
+## If Yadulink refuses a person
 
-For example, you have already invited this person, or you excluded them from your contacts. The scenario continues all the same: **Status** is `skipped` and **Explanation** gives the reason. No credit is used.
+For example, you have already invited this person, or their LinkedIn profile is missing. The scenario continues all the same, and **Explanation** gives the reason. No credit is used.
 
-To get an error instead, open the advanced settings of the module and change **If Yadulink refuses the action**.
+- For a LinkedIn action, **Status** is `skipped`.
+- For **Create or update a contact**, **Skipped** is `true` and **Contact ID** is empty. If the next module needs this ID, add a filter between the two: **Contact ID**, with the condition **Exists**.
+
+To get an error instead, open the advanced settings of the module and change **If Yadulink refuses the action** or **If Yadulink refuses the contact**.
 
 ## Examples
 
@@ -69,7 +72,8 @@ To get an error instead, open the advanced settings of the module and change **I
 
 1. **Google Sheets**: the scenario starts at each new row, with a name and a LinkedIn profile.
 2. **Create or update a contact**: choose the list, then map the name and the profile.
-3. **Send an invitation**: choose the person by **Contact ID**, with the ID given by step 2.
+3. A filter: **Contact ID**, with the condition **Exists**. A row without a LinkedIn profile stops there.
+4. **Send an invitation**: choose the person by **Contact ID**, with the ID given by step 2.
 
 ### Tell your team about an answer
 
@@ -89,6 +93,7 @@ To get an error instead, open the advanced settings of the module and change **I
 | `[402]` | Your subscription is over, or you do not have enough credits left |
 | `[403] Missing required scopes` | This key does not have all the rights. Use the one of the Make page of Yadulink |
 | `[429]` | Too many requests at once, or no place left in the next 7 days for this action. The message says which |
+| A contact is not added, without an error | Read **Explanation** in the result of the module. Often, the LinkedIn profile is missing or its address does not look like `linkedin.com/in/…` |
 | A scenario no longer starts | Open **[Integrations > Webhooks](https://app.yadulink.com/integrations/webhooks)** in Yadulink. After 10 refusals in a row from Make, Yadulink stops sending and tells you by email. Turn the scenario back on in Make, then click **Reactivate** |
 
 To stop everything, revoke the key in Yadulink: its scenarios no longer start and its planned actions are canceled.
