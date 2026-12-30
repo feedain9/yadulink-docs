@@ -1,12 +1,18 @@
 ---
 sidebar_position: 7
 title: Utiliser Yadulink dans n8n
-description: Installer et configurer l'intégration n8n Yadulink, créer une clé API, lancer des workflows, gérer les crédits, les jobs et les webhooks.
+description: Utiliser Yadulink dans n8n avec les nodes HTTP Request et Webhook, créer une clé API, lancer des workflows, gérer les crédits, les jobs et les webhooks.
 ---
 
 # Utiliser Yadulink dans n8n
 
-n8n est l'intégration recommandée pour automatiser Yadulink sans développer une application complète. Le connecteur n8n utilise l'API Yadulink : votre compte, votre abonnement, vos crédits, vos scopes et vos limites de sécurité restent donc contrôlés par Yadulink.
+n8n est l'intégration recommandée pour automatiser Yadulink sans développer une application complète. n8n appelle l'API Yadulink : votre compte, votre abonnement, vos crédits, vos scopes et vos limites de sécurité restent donc contrôlés par Yadulink.
+
+:::warning Le node Yadulink n'est pas encore publié
+N'installez aucun paquet npm au nom de Yadulink : nous n'en avons publié aucun, et votre clé API pourrait être volée.
+
+Utilisez les nodes **HTTP Request** et **Webhook** de n8n, qui font la même chose aujourd'hui. Notre [guide Yadulink dans n8n](https://yadulink.com/integrations/n8n) montre chaque étape et donne des workflows à importer. Les passages de cette page qui parlent du node `Yadulink` ou de `Yadulink Trigger` serviront à sa sortie.
+:::
 
 ## Ce que vous pouvez automatiser
 
@@ -29,34 +35,7 @@ Avec n8n, vous pouvez notamment :
 - Un compte LinkedIn connecté dans Yadulink pour les actions LinkedIn.
 - Des crédits API disponibles pour les actions payantes.
 - Une clé API Yadulink avec les scopes nécessaires.
-- Un n8n Cloud ou self-hosted avec community nodes activés si vous utilisez le node Yadulink.
-
-## Installer le community node
-
-Package cible :
-
-```text
-n8n-nodes-yadulink
-```
-
-Dans n8n :
-
-1. Ouvrez **Settings**.
-2. Ouvrez **Community nodes**.
-3. Installez `n8n-nodes-yadulink`.
-4. Redémarrez n8n si votre environnement le demande.
-
-En self-hosted, vérifiez que les community nodes sont autorisés :
-
-```bash
-N8N_COMMUNITY_PACKAGES_ENABLED=true
-```
-
-Installation manuelle si nécessaire :
-
-```bash
-npm install n8n-nodes-yadulink
-```
+- Un n8n Cloud ou self-hosted.
 
 ## Créer le credential Yadulink
 
@@ -117,21 +96,21 @@ GET https://app.yadulink.com/api/v1/openapi.json
 
 Cas d'usage : un formulaire ou un CRM envoie un prospect dans n8n, puis n8n crée le lead dans Yadulink.
 
-Payload conseillé :
+Le node HTTP Request envoie `POST https://app.yadulink.com/api/v1/leads` avec ce body :
 
 ```json
 {
-  "external_id": "crm_123",
-  "email": "ada@example.com",
   "list_id": 123,
   "full_name": "Ada Lovelace",
   "company_name": "Analytical Engines",
   "position": "Founder",
-  "linkedin_url": "https://www.linkedin.com/in/example"
+  "link": "https://www.linkedin.com/in/example"
 }
 ```
 
-Clé d'idempotence recommandée :
+`link` est l'adresse du profil LinkedIn. Sans elle, Yadulink ne peut pas contacter la personne.
+
+Clé d'idempotence recommandée, dans le header `Idempotency-Key` :
 
 ```text
 {{$json.external_id}}-create-lead
