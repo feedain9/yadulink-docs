@@ -80,7 +80,7 @@ Les scopes limitent ce qu'une clé peut faire. Si un endpoint exige un scope abs
 | Synchroniser des leads | `leads:read`, `leads:write`, `lists:read` |
 | Créer des listes | `lists:read`, `lists:write` |
 | Utiliser n8n largement | Preset `n8n_full` |
-| Recevoir et gérer des webhooks | `webhooks:manage` |
+| Recevoir et gérer des webhooks | `webhooks:manage`, plus `messages:read` pour les réponses LinkedIn |
 | Lancer des actions LinkedIn | `jobs:write` plus le scope action concerné |
 
 ## Tester une clé
