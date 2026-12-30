@@ -189,6 +189,24 @@ curl "https://app.yadulink.com/api/v1/leads?linkedin_url=linkedin.com/in/example
 | `GET` | `/messages` | `messages:read` | 0 | Lister les messages disponibles |
 | `GET` | `/messages/{message_id}` | `messages:read` | 0 | Lire un message |
 
+`GET /messages` donne les 50 derniers messages reçus et les 50 derniers envoyés, du plus récent au plus ancien. Ajoutez `?type=received` ou `?type=sent` pour n'avoir que les uns ou les autres.
+
+```json
+{
+  "id": 4821,
+  "type": "received",
+  "content": "Bonjour, votre offre m'intéresse. On en parle jeudi ?",
+  "sender_name": "Claire Martin",
+  "sender_linkedin_url": "https://www.linkedin.com/in/claire-martin",
+  "chat_id": "conversation-1",
+  "is_group": false,
+  "has_attachments": false,
+  "received_at": "2026-12-29T20:09:12.334008+00:00"
+}
+```
+
+Un message envoyé porte `recipient_name`, `recipient_linkedin_url` et `sent_at` à la place. Pour être prévenu à chaque réponse sans interroger l'API, utilisez le webhook [`message.received`](/api/webhooks/).
+
 L'envoi de messages LinkedIn se fait via les jobs d'action avec l'opération `send_message`.
 
 ## Actions et jobs
