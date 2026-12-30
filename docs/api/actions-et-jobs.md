@@ -6,7 +6,7 @@ description: Lancer des actions LinkedIn via l'API Yadulink, comprendre les jobs
 
 # Actions et jobs
 
-Les actions LinkedIn sensibles ne sont pas exécutées comme de simples requêtes synchrones. Elles sont mises en file sous forme de jobs afin de protéger votre compte LinkedIn, gérer les délais, éviter les doublons et rembourser les crédits si l'action ne peut pas aboutir.
+Les actions LinkedIn sensibles ne sont pas exécutées comme de simples requêtes synchrones. Chacune devient un job, auquel Yadulink donne une date : votre compte LinkedIn est protégé, les doublons sont évités et les crédits sont remboursés si l'action ne peut pas aboutir.
 
 ## Pourquoi des jobs ?
 
@@ -87,7 +87,7 @@ curl https://app.yadulink.com/api/v1/actions/send_connection_request/jobs \
   -H "Idempotency-Key: connection-request-lead-123" \
   -d '{
     "lead_id": 123,
-    "connection_note": "Bonjour Ada, votre travail sur les moteurs analytiques m'intéresse beaucoup."
+    "note": "Bonjour Ada, votre travail sur les moteurs analytiques me parle beaucoup."
   }'
 ```
 
@@ -132,11 +132,90 @@ curl https://app.yadulink.com/api/v1/actions/post_comment/jobs \
   }'
 ```
 
+## Quand l'action part
+
+Une action ne part pas tout de suite. Yadulink lui donne une date qui respecte vos heures d'envoi, un écart entre deux actions et les limites de votre compte LinkedIn. Ces limites sont partagées avec vos séquences. Vingt invitations demandées d'un coup partent donc l'une après l'autre, sur la journée ou sur plusieurs jours.
+
+La réponse `202` donne cette date :
+
+```json
+{
+  "success": true,
+  "data": {
+    "job": {
+      "id": "149dc5ba-a9e5-4122-86b4-0ee7af587f07",
+      "status": "queued",
+      "operation": "send_connection_request"
+    },
+    "execution": {
+      "mode": "planned",
+      "planned_for": "2027-01-13T07:00:37+00:00",
+      "planned_for_local": "2027-01-13 08:00",
+      "time_zone": "Europe/Paris",
+      "reason": "sending_hours_closed",
+      "explanation": "Yadulink only sends during the sending hours of this account. They are 08:00 to 21:00 (Europe/Paris), every day."
+    }
+  }
+}
+```
+
+`reason` dit ce qui fait attendre l'action :
+
+| Valeur | Sens |
+| --- | --- |
+| `sending_hours_closed` | Vos heures d'envoi sont passées |
+| `previous_action_too_recent` | L'action précédente vient de partir |
+| `behind_planned_actions` | D'autres actions du même type passent avant |
+| `daily_pace_reached` | Le nombre par jour choisi dans vos réglages est atteint |
+| `daily_limit_reached` | La limite quotidienne est atteinte |
+| `weekly_limit_reached` | La limite hebdomadaire est atteinte |
+| `linkedin_refused_invitations` | LinkedIn a refusé plusieurs invitations aujourd'hui |
+
+Yadulink cherche une place dans les 7 jours. S'il n'y en a plus, l'API répond `action_queue_full` : rien n'est planifié et aucun crédit n'est utilisé.
+
+## Quand une personne ne peut pas être contactée
+
+Une personne déjà invitée, déjà contactée, exclue de vos contacts ou sans profil LinkedIn est refusée. Par défaut, l'API renvoie une erreur :
+
+| Code | Sens |
+| --- | --- |
+| `send_connection_request_already_done` | Vous avez déjà invité cette personne, ou elle vous a déjà invité |
+| `send_message_already_done` | Vous avez déjà écrit à cette personne |
+| `action_already_planned` | La même action est déjà prévue |
+| `person_excluded` | Vous avez exclu cette personne de vos contacts |
+| `person_opted_out` | Cette personne a demandé à ne plus être contactée |
+| `profile_target_required` | L'adresse de son profil LinkedIn manque ou n'est pas la bonne |
+
+Dans un workflow, une erreur arrête souvent tout le reste. Ajoutez `"if_refused": "skip"` pour recevoir une réponse `200` à la place, avec le même code dans `reason` :
+
+```json
+{
+  "success": true,
+  "data": {
+    "job": null,
+    "execution": {
+      "mode": "skipped",
+      "status": "skipped",
+      "reason": "action_already_planned",
+      "explanation": "The same action is already planned, so nothing new was created."
+    }
+  }
+}
+```
+
+Dans les deux cas, rien n'est créé, aucun crédit n'est utilisé et la clé d'idempotence reste libre : complétez le contact, puis renvoyez la même demande.
+
+## Écrire à une personne déjà contactée
+
+`send_message` sert à un premier message. Pour continuer une conversation, ajoutez `"if_contacted": "reply"` : le message part dans la conversation existante. Vous pouvez aussi indiquer la conversation avec `chat_id`, sans nommer la personne.
+
+Si la personne vous écrit avant le départ du message, il n'est pas envoyé : le job passe en `failed` avec le code `conversation_moved_on`, et les crédits sont remboursés.
+
 ## Cycle des crédits
 
 Quand vous créez un job :
 
-1. Yadulink vérifie le scope et le budget de sécurité.
+1. Yadulink vérifie le scope et cherche une date.
 2. Yadulink vérifie que le solde disponible couvre le coût.
 3. Yadulink réserve les crédits.
 4. Le job est mis en file.
@@ -168,7 +247,7 @@ La réponse contient notamment :
 - `operation` ;
 - `result` si disponible ;
 - `error` si le job a échoué ;
-- `retry_after_at` si Yadulink recommande d'attendre ;
+- `planned_for`, la date à laquelle l'action part ;
 - `credits.reserved`, `credits.committed`, `credits.refunded`.
 
 ## Annuler un job
@@ -180,7 +259,7 @@ curl https://app.yadulink.com/api/v1/jobs/job_123/cancel \
   -H "Idempotency-Key: cancel-job-123"
 ```
 
-Une annulation rembourse les crédits uniquement si le job n'a pas déjà été finalisé.
+Une annulation rembourse les crédits si l'action n'est pas encore partie.
 
 ## Budgets de sécurité
 
@@ -194,24 +273,20 @@ Les budgets de sécurité sont séparés des crédits. Ils évitent qu'un workfl
 | `send_connection_request` | 60 | 200 | 90 s |
 | `send_message` | 80 | Aucun | 60 s |
 
-Si le budget n'est pas disponible, l'API renvoie `public_action_budget_unavailable` avec un détail comme `daily_limit_reached`, `weekly_limit_reached` ou `last_action_too_recent`.
+Une action demandée au-delà d'une limite n'est pas refusée : Yadulink la planifie pour plus tard.
 
-## Retry et reprogrammation
+## Si l'action ne peut pas partir à sa date
 
-Certains échecs sont temporaires : session LinkedIn momentanément indisponible, action trop récente, fenêtre de sécurité fermée ou dépendance externe lente.
+Si LinkedIn est déconnecté ou si votre clé est suspendue, l'action attend et ses crédits restent réservés. Elle part quand le problème est réglé.
 
-Dans ce cas :
+Si rien n'a changé 3 jours après sa date, elle s'arrête : le job passe en `failed` et les crédits sont remboursés. C'est immédiat quand LinkedIn refuse l'action.
 
-- le job peut rester en attente ou être reprogrammé ;
-- `retry_after_at` ou `retry_after_seconds` indique quand réessayer ;
-- les crédits restent réservés ;
-- aucun remboursement n'est fait tant que le job n'est pas finalement échoué ou annulé.
+Révoquer la clé annule tout de suite les actions qu'elle avait demandées.
 
 ## Bonnes pratiques
 
 - Utilisez toujours une clé d'idempotence pour créer un job.
 - Testez d'abord avec un seul lead.
-- Lisez `GET /actions` avant un gros volume pour vérifier le budget.
-- Préférez les webhooks `job.completed`, `job.failed` et `job.canceled` au polling intensif.
-- Ajoutez des pauses dans n8n quand vous bouclez sur plusieurs prospects.
+- Ne faites pas attendre votre workflow : une action peut partir le lendemain.
+- Pour la suite, utilisez les webhooks `job.completed`, `job.failed` et `job.canceled` plutôt que le polling.
 - Ne lancez pas plusieurs workflows qui contactent le même lead au même moment.

@@ -29,10 +29,11 @@ Chaque réponse porte un en-tête `X-Request-ID`. Conservez-le : c'est l'identif
 | ---: | --- |
 | `400` | Requête invalide, payload incorrect ou paramètre manquant |
 | `401` | Authentification absente ou clé API invalide |
-| `403` | Accès refusé, scope manquant, abonnement requis ou compte suspendu |
+| `402` | Crédits insuffisants ou abonnement requis |
+| `403` | Accès refusé, scope manquant, LinkedIn non connecté ou accès API suspendu |
 | `404` | Ressource introuvable |
-| `409` | Conflit, par exemple clé d'idempotence réutilisée avec un payload différent |
-| `429` | Trop de requêtes ou budget temporairement indisponible |
+| `409` | Conflit : clé d'idempotence réutilisée avec un payload différent, action déjà prévue ou déjà faite |
+| `429` | Trop de requêtes, ou plus de place dans les 7 jours pour cette action LinkedIn |
 | `5xx` | Erreur temporaire côté Yadulink |
 
 ## Erreurs fréquentes
@@ -43,7 +44,10 @@ Chaque réponse porte un en-tête `X-Request-ID`. Conservez-le : c'est l'identif
 | `subscription_required` | Abonnement Yadulink inactif | Réactiver l'abonnement |
 | `insufficient_scope` | La clé n'a pas le scope requis | Créer une clé avec les bons scopes |
 | `insufficient_api_credits` | Solde disponible trop faible | Acheter des crédits ou réduire le volume |
-| `public_action_budget_unavailable` | Budget de sécurité atteint | Attendre ou réduire le rythme |
+| `action_queue_full` | Plus de place dans les 7 jours pour cette action LinkedIn | Attendre ou réduire le volume |
+| `action_already_planned` | La même action est déjà prévue pour cette personne | Rien à faire, ou annuler la première |
+| `send_connection_request_already_done`, `send_message_already_done` | Personne déjà invitée ou déjà contactée | Ajouter `if_refused` ou `if_contacted`, voir [Actions et jobs](/api/actions-et-jobs/) |
+| `profile_target_required` | L'adresse d'un profil LinkedIn manque ou n'est pas la bonne | Envoyer une adresse `linkedin.com/in/…`, ou ajouter `if_refused` |
 | `linkedin_account_required` | LinkedIn n'est pas connecté | Reconnecter LinkedIn dans Yadulink |
 | `idempotency_key_reused` | Même clé d'idempotence utilisée avec un payload différent | Générer une clé différente |
 | `public_action_jobs_disabled` | Jobs d'action temporairement indisponibles | Réessayer plus tard |
@@ -51,7 +55,7 @@ Chaque réponse porte un en-tête `X-Request-ID`. Conservez-le : c'est l'identif
 | `public_api_suspended` | Accès API suspendu | Contacter l'équipe Yadulink |
 | `unknown_action` | Opération d'action inconnue | Lire `GET /actions` |
 | `unknown_operation` | Opération de crédit inconnue | Lire `POST /credits/quote` avec une opération valide |
-| `rate_limit_exceeded` | Plus de 100 requêtes sur la minute en cours | Respecter `Retry-After`, espacer les appels |
+| `rate_limit_exceeded` | Plus de 300 requêtes sur la minute en cours | Respecter `Retry-After`, espacer les appels |
 
 ## Diagnostiquer une clé API
 
@@ -93,8 +97,7 @@ Si un job ne se termine pas :
 1. Lisez `GET /jobs/{job_id}`.
 2. Regardez `status`.
 3. Regardez `error.code` si le job est `failed`.
-4. Regardez `retry_after_at` si le job est reprogrammé.
-5. Vérifiez le budget avec `GET /actions`.
+4. Regardez `planned_for` si le job est `queued` : c'est la date à laquelle l'action part.
 
 ```bash
 curl https://app.yadulink.com/api/v1/jobs/job_123 \
@@ -106,7 +109,8 @@ Si vous n'avez plus besoin du job :
 ```bash
 curl https://app.yadulink.com/api/v1/jobs/job_123/cancel \
   -X POST \
-  -H "Authorization: Bearer yd_votre_cle_api"
+  -H "Authorization: Bearer yd_votre_cle_api" \
+  -H "Idempotency-Key: cancel-job-123"
 ```
 
 ## Diagnostiquer un webhook

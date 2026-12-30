@@ -37,6 +37,8 @@ Ils sont utiles pour :
 
 La clé API doit avoir le scope `webhooks:manage`. Pour recevoir `message.received`, elle doit aussi avoir `messages:read`. L'adresse commence par `https://`.
 
+Le webhook suit la clé qui l'a créé : il s'arrête pour de bon quand vous supprimez la clé, et n'envoie rien tant qu'elle est suspendue ou expirée.
+
 ```bash
 curl https://app.yadulink.com/api/v1/webhooks \
   -X POST \
@@ -102,6 +104,13 @@ Tous les événements ont la même enveloppe. Seul `data` change. Exemple pour u
       "is_group": false,
       "has_attachments": false,
       "received_at": "2026-12-29T20:09:12.334008+00:00"
+    },
+    "lead": {
+      "id": 48213,
+      "full_name": "Claire Martin",
+      "link": "https://www.linkedin.com/in/claire-martin",
+      "status": "Intéressé",
+      "list_id": 512
     }
   }
 }
@@ -123,13 +132,17 @@ Si Yadulink retente une livraison, `id` reste identique. Utilisez-le pour dédup
 
 | Événement | Contenu de `data` |
 | --- | --- |
-| `message.received` | `message` : le texte, la personne et son profil, comme ci-dessus |
-| `connection.accepted` | `contact` et `accepted_at` |
+| `message.received` | `message` : le texte, la personne et son profil, comme ci-dessus ; `lead` |
+| `connection.accepted` | `contact`, `accepted_at` et `lead` |
 | `lead.created` | `lead` et `list_id` |
 | `lead.status_changed` | `lead`, `old_status` et `new_status` |
 | `job.completed`, `job.failed`, `job.canceled` | Le job, comme dans [`GET /jobs/{job_id}`](/api/actions-et-jobs/) : `id`, `operation`, `status`, `result`, `error`, `credits`… |
 
-Une nouvelle relation :
+Avec un message ou une nouvelle relation, `lead` est la personne dans vos listes Yadulink, avec tous les champs de l'exemple « changement de statut ». Il vaut `null` si elle n'est dans aucune liste.
+
+Pour retrouver la personne dans votre CRM, utilisez `lead.link` : l'adresse qui accompagne un message contient souvent un identifiant interne de LinkedIn.
+
+Une nouvelle relation, absente de vos listes :
 
 ```json
 {
@@ -139,7 +152,8 @@ Une nouvelle relation :
     "public_identifier": "claire-martin",
     "profile_picture_url": "https://..."
   },
-  "accepted_at": "2026-12-29T18:40:00+00:00"
+  "accepted_at": "2026-12-29T18:40:00+00:00",
+  "lead": null
 }
 ```
 
@@ -282,9 +296,11 @@ curl https://app.yadulink.com/api/v1/webhooks/health \
 
 Le payload expose les endpoints à surveiller, les compteurs d'échec et les dernières deliveries en erreur.
 
-Après 10 échecs de suite, Yadulink désactive l'endpoint pour éviter une boucle d'échecs. Une livraison réussie remet le compteur à zéro.
+Après 10 échecs de suite, Yadulink désactive l'endpoint pour éviter une boucle d'échecs, et vous prévient par email. Une livraison réussie remet le compteur à zéro.
 
-Pour réactiver :
+La page [Webhooks](https://app.yadulink.com/integrations/webhooks) de Yadulink montre la raison et permet de le réactiver.
+
+Pour réactiver avec l'API :
 
 ```bash
 curl https://app.yadulink.com/api/v1/webhooks/456/activate \

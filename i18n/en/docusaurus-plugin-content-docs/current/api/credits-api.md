@@ -132,6 +132,8 @@ Replay a request with the same idempotency key, path and payload, and Yadulink r
 
 Reuse the same key with a different payload and Yadulink returns `idempotency_key_reused`.
 
+A refused request did nothing: its key stays free. You can send it again later, or corrected.
+
 ## Estimate a cost
 
 Use `POST /credits/quote` before running volume.

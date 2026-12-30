@@ -95,7 +95,7 @@ curl https://app.yadulink.com/api/v1/credits/balance \
 | `GET` | `/lists/{list_id}` | `lists:read` | 0 | Non | Lire une liste |
 | `PUT` | `/lists/{list_id}` | `lists:write` | 1 | Oui | Modifier une liste |
 | `DELETE` | `/lists/{list_id}` | `lists:write` | 1 | Oui | Supprimer une liste |
-| `GET` | `/lists/{list_id}/leads` | `leads:read` | 0 | Non | Lister les leads d'une liste |
+| `GET` | `/lists/{list_id}/leads` | `lists:read` | 0 | Non | Lister les leads d'une liste |
 
 ### Exemple : créer une liste
 
@@ -120,6 +120,7 @@ curl https://app.yadulink.com/api/v1/lists \
 | `POST` | `/leads` | `leads:write` | 1 | Oui | Créer un lead |
 | `PUT` | `/leads/{lead_id}` | `leads:write` | 1 | Oui | Modifier un lead |
 | `DELETE` | `/leads/{lead_id}` | `leads:write` | 1 | Oui | Supprimer un lead |
+| `GET` | `/statuses` | `lists:read` | 0 | Non | Lister les statuts du compte |
 
 ### Exemple : créer un lead
 
@@ -134,14 +135,50 @@ curl https://app.yadulink.com/api/v1/leads \
     "full_name": "Ada Lovelace",
     "company_name": "Analytical Engines",
     "position": "Founder",
-    "link": "https://www.linkedin.com/in/example"
+    "link": "https://www.linkedin.com/in/example",
+    "if_exists": "update"
   }'
 ```
+
+`if_exists` évite les doublons quand la liste contient déjà cette adresse LinkedIn :
+
+| Valeur | Effet |
+| --- | --- |
+| `create` | Ajoute un second lead. C'est la valeur par défaut |
+| `update` | Complète le lead existant avec les champs remplis |
+| `keep` | Laisse le lead existant tel quel |
+
+Avec `update` et `keep`, `link` doit être l'adresse d'un profil LinkedIn (`linkedin.com/in/…`). Sans elle, Yadulink ne peut pas reconnaître la personne et refuse le lead.
+
+Dans un workflow, une erreur arrête souvent tout le reste. Ajoutez `"if_refused": "skip"` pour recevoir à la place une réponse sans lead, avec la raison :
+
+```json
+{
+  "success": true,
+  "data": null,
+  "meta": {
+    "skipped": true,
+    "reason": "profile_target_required",
+    "explanation": "The address of a LinkedIn profile is required (linkedin.com/in/…): without it, Yadulink cannot tell whether this lead is already in the list"
+  }
+}
+```
+
+`if_refused` sert aussi pour une personne qui a demandé à ne plus être contactée (`person_opted_out`). Dans tous les cas, rien n'est créé, aucun crédit n'est utilisé et la clé d'idempotence reste libre.
+
+Le `status` se donne par son nom, comme dans `GET /statuses`. Un statut inconnu est refusé, avec la liste des statuts du compte.
 
 ### Recherche de leads
 
 ```bash
 curl "https://app.yadulink.com/api/v1/leads/search?q=founder&per_page=25" \
+  -H "Authorization: Bearer yd_votre_cle_api"
+```
+
+Pour retrouver une personne par son profil LinkedIn, utilisez `GET /leads` avec `linkedin_url`. L'adresse peut s'écrire de plusieurs façons, avec ou sans `www` :
+
+```bash
+curl "https://app.yadulink.com/api/v1/leads?linkedin_url=linkedin.com/in/example" \
   -H "Authorization: Bearer yd_votre_cle_api"
 ```
 

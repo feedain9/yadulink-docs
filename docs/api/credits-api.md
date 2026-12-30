@@ -132,6 +132,8 @@ Si vous rejouez une requête avec la même clé d'idempotence, le même chemin e
 
 Si vous réutilisez la même clé pour un payload différent, Yadulink renvoie `idempotency_key_reused`.
 
+Une requête refusée n'a rien fait : sa clé reste libre. Vous pouvez la renvoyer plus tard ou corrigée.
+
 ## Estimer un coût
 
 Utilisez `POST /credits/quote` avant de lancer un volume.

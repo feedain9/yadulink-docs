@@ -6,17 +6,19 @@ description: Understand the Yadulink API rate limit, the LinkedIn action safety 
 
 # Limits and quotas
 
-Three different mechanisms can refuse a call. They do not replace or compensate for one another.
+Three different mechanisms can refuse or delay a call. They do not replace or compensate for one another.
 
 | Mechanism | What it protects | Error returned |
 | --- | --- | --- |
 | Rate limit | The Yadulink platform | `rate_limit_exceeded` (429) |
-| Action budget | Your LinkedIn account | `public_action_budget_unavailable` (429) |
-| API credits | Your consumption | `insufficient_api_credits` (403) |
+| Action budget | Your LinkedIn account | None: the action is planned for later. `action_queue_full` (429) when no place is left in the next 7 days |
+| API credits | Your consumption | `insufficient_api_credits` (402) |
 
 ## Rate limit
 
-Each API key gets **100 requests per minute**. The window is aligned to the clock minute rather than sliding: the counter resets when the minute changes.
+Each API key gets **300 requests per minute**, however many tools or servers use it. The window is aligned to the clock minute rather than sliding: the counter resets when the minute changes.
+
+A key cannot send more than **15 requests in the same second** either. The API then answers `429` with `{"detail": "Too many requests."}`: wait one second.
 
 When the limit is hit, the API returns `429` with a `Retry-After` header giving the seconds until the next window.
 
@@ -25,7 +27,7 @@ When the limit is hit, the API returns `429` with a `Retry-After` header giving 
   "success": false,
   "error": {
     "code": "rate_limit_exceeded",
-    "message": "Rate limit exceeded. Limit: 100 requests/minute"
+    "message": "Rate limit exceeded. Limit: 300 requests/minute"
   }
 }
 ```
@@ -48,14 +50,14 @@ LinkedIn actions carry their own budget, independent of the credit balance. It p
 | `send_connection_request` | 60 | 200 | 90 s |
 | `send_message` | 80 | — | 60 s |
 
-These values are served live by `GET /actions`, which also reports the current budget state per operation. Ask it before running volume rather than discovering the limit halfway through the loop.
+These values are served live by `GET /actions`, which also reports the current budget state per operation.
 
 ```bash
 curl https://app.yadulink.com/api/v1/actions \
   -H "Authorization: Bearer yd_your_api_key"
 ```
 
-When a budget is unavailable, job creation fails with `public_action_budget_unavailable` and no job is created: no credit is reserved.
+Beyond a limit, the action is not refused: Yadulink gives it a later date, in the next 7 days. See [When the action leaves](/api/actions-et-jobs/#when-the-action-leaves). When no place is left in that time, the API answers `action_queue_full` and reserves no credit.
 
 ## Credits
 
@@ -68,4 +70,4 @@ See [API credits](/api/credits-api/) for the price table and the reserve / commi
 1. Read `error.code`: each of the three mechanisms has its own.
 2. On a `429`, honor `Retry-After` before retrying.
 3. Keep the response's `X-Request-ID` header: it is the identifier support uses to find the call.
-4. For an action budget, read `GET /actions` to know when the window reopens.
+4. For `action_queue_full`, read `reason` in the details: it names the limit that blocks.

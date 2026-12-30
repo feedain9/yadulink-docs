@@ -37,6 +37,8 @@ Good to know:
 
 The API key needs the `webhooks:manage` scope. To receive `message.received`, it also needs `messages:read`. The address starts with `https://`.
 
+The webhook follows the key that created it: it stops for good when you delete the key, and sends nothing while the key is suspended or expired.
+
 ```bash
 curl https://app.yadulink.com/api/v1/webhooks \
   -X POST \
@@ -102,6 +104,13 @@ Every event has the same envelope. Only `data` changes. Example for a LinkedIn r
       "is_group": false,
       "has_attachments": false,
       "received_at": "2026-12-29T20:09:12.334008+00:00"
+    },
+    "lead": {
+      "id": 48213,
+      "full_name": "Claire Martin",
+      "link": "https://www.linkedin.com/in/claire-martin",
+      "status": "Interested",
+      "list_id": 512
     }
   }
 }
@@ -123,13 +132,17 @@ When Yadulink retries a delivery, `id` stays the same. Use it to deduplicate on 
 
 | Event | Content of `data` |
 | --- | --- |
-| `message.received` | `message`: the text, the person and their profile, as above |
-| `connection.accepted` | `contact` and `accepted_at` |
+| `message.received` | `message`: the text, the person and their profile, as above; `lead` |
+| `connection.accepted` | `contact`, `accepted_at` and `lead` |
 | `lead.created` | `lead` and `list_id` |
 | `lead.status_changed` | `lead`, `old_status` and `new_status` |
 | `job.completed`, `job.failed`, `job.canceled` | The job, as in [`GET /jobs/{job_id}`](/api/actions-et-jobs/): `id`, `operation`, `status`, `result`, `error`, `credits`… |
 
-A new connection:
+With a message or a new connection, `lead` is the person in your Yadulink lists, with every field of the “status change” example. It is `null` when the person is in none of them.
+
+To find the person in your CRM, use `lead.link`: the address that comes with a message often holds an internal LinkedIn identifier.
+
+A new connection, in none of your lists:
 
 ```json
 {
@@ -139,7 +152,8 @@ A new connection:
     "public_identifier": "claire-martin",
     "profile_picture_url": "https://..."
   },
-  "accepted_at": "2026-12-29T18:40:00+00:00"
+  "accepted_at": "2026-12-29T18:40:00+00:00",
+  "lead": null
 }
 ```
 
@@ -282,9 +296,11 @@ curl https://app.yadulink.com/api/v1/webhooks/health \
 
 The payload lists the endpoints to look at, the failure counters and the latest failed deliveries.
 
-After 10 failures in a row, Yadulink disables the endpoint to stop a failure loop. A successful delivery resets the counter.
+After 10 failures in a row, Yadulink disables the endpoint to stop a failure loop, and tells you by email. A successful delivery resets the counter.
 
-To bring it back:
+The [Webhooks](https://app.yadulink.com/integrations/webhooks) page of Yadulink shows the reason and lets you bring it back.
+
+To bring it back with the API:
 
 ```bash
 curl https://app.yadulink.com/api/v1/webhooks/456/activate \
