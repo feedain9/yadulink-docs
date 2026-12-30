@@ -63,8 +63,8 @@ Si la personne vous écrit avant le départ du message, il n'est pas envoyé.
 
 Par exemple, vous avez déjà invité cette personne, ou son profil LinkedIn manque. Le scénario continue quand même, et **Explanation** donne la raison. Aucun crédit n'est utilisé.
 
-- Pour **Create or update a contact**, **Skipped** vaut `true` et **Contact ID** est vide.
-- Pour une action LinkedIn, **Status** vaut `skipped`. C'est aussi le cas quand **Contact ID** est vide : vous n'avez pas besoin d'ajouter un filtre.
+- Pour **Create or update a contact**, **Skipped** vaut `true` et **Contact ID** est vide. Avant **Get a contact** ou **Update a contact**, ajoutez un filtre : **Skipped** égal à `false`.
+- Pour une action LinkedIn, **Status** vaut `skipped`. C'est aussi le cas quand **Contact ID** est vide : pas besoin de filtre ici.
 
 Pour recevoir une erreur à la place, ouvrez les réglages avancés du module et changez **If Yadulink refuses the action** ou **If Yadulink refuses the contact**.
 

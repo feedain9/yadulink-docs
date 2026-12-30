@@ -61,8 +61,8 @@ If the person writes to you before the message leaves, it is not sent.
 
 For example, you have already invited this person, or their LinkedIn profile is missing. The scenario continues all the same, and **Explanation** gives the reason. No credit is used.
 
-- For **Create or update a contact**, **Skipped** is `true` and **Contact ID** is empty.
-- For a LinkedIn action, **Status** is `skipped`. This also happens when **Contact ID** is empty: you do not need to add a filter.
+- For **Create or update a contact**, **Skipped** is `true` and **Contact ID** is empty. Before **Get a contact** or **Update a contact**, add a filter: **Skipped** equal to `false`.
+- For a LinkedIn action, **Status** is `skipped`. This also happens when **Contact ID** is empty: no filter is needed here.
 
 To get an error instead, open the advanced settings of the module and change **If Yadulink refuses the action** or **If Yadulink refuses the contact**.
 
