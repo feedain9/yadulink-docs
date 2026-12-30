@@ -1,17 +1,17 @@
 ---
 sidebar_position: 6
 title: Webhooks
-description: Configurer les webhooks Yadulink, recevoir les événements, vérifier la signature HMAC, comprendre les retries et rejouer une livraison.
+description: Recevoir chaque réponse LinkedIn, chaque nouvelle relation et chaque lead dans votre outil. Événements, contenu, signature HMAC, retries et replay.
 ---
 
 # Webhooks
 
-Les webhooks permettent à Yadulink d'envoyer un événement vers votre outil quand quelque chose se produit : création de lead, changement de statut ou fin de job.
+Les webhooks permettent à Yadulink d'envoyer un événement vers votre outil quand quelque chose se produit : une réponse LinkedIn, une nouvelle relation, un lead ajouté, un changement de statut ou la fin d'un job.
 
 Ils sont utiles pour :
 
-- déclencher un workflow n8n ;
-- mettre à jour un CRM ;
+- prévenir votre équipe ou votre CRM à chaque réponse LinkedIn ;
+- déclencher un workflow n8n, un Zap ou un scénario Make ;
 - recevoir le résultat d'un job sans polling ;
 - auditer les événements Yadulink dans un système externe.
 
@@ -19,14 +19,23 @@ Ils sont utiles pour :
 
 | Événement | Quand il est envoyé |
 | --- | --- |
-| `lead.created` | Un lead est créé |
+| `message.received` | Une personne vous écrit sur LinkedIn |
+| `connection.accepted` | Une personne rejoint votre réseau, après votre invitation ou la sienne |
+| `lead.created` | Un lead est ajouté à une liste, hors import groupé |
 | `lead.status_changed` | Le statut d'un lead change |
 | `job.completed` | Un job API réussit |
 | `job.failed` | Un job API échoue définitivement |
 | `job.canceled` | Un job API est annulé |
 | `test` | Événement de test |
 
+À savoir :
+
+- Un message part dès que Yadulink le reçoit. Vos propres messages, les publicités et les messages supprimés ne déclenchent rien.
+- Une nouvelle relation peut arriver plusieurs heures après : LinkedIn ne prévient pas tout de suite.
+
 ## Créer un webhook
+
+La clé API doit avoir le scope `webhooks:manage`. Pour recevoir `message.received`, elle doit aussi avoir `messages:read`. L'adresse commence par `https://`.
 
 ```bash
 curl https://app.yadulink.com/api/v1/webhooks \
@@ -35,8 +44,8 @@ curl https://app.yadulink.com/api/v1/webhooks \
   -H "Content-Type: application/json" \
   -d '{
     "url": "https://example.com/yadulink/webhook",
-    "events": ["job.completed", "job.failed", "job.canceled"],
-    "description": "Webhook production n8n"
+    "events": ["message.received", "connection.accepted"],
+    "description": "Webhook production CRM"
   }'
 ```
 
@@ -45,33 +54,33 @@ Réponse typique :
 ```json
 {
   "success": true,
+  "message": "Webhook created successfully",
   "data": {
     "id": 456,
     "url": "https://example.com/yadulink/webhook",
-    "events": ["job.completed", "job.failed", "job.canceled"],
+    "events": ["message.received", "connection.accepted"],
     "active": true,
-    "secret": "whsec_xxx"
-  },
-  "meta": {}
+    "secret": "64 caractères hexadécimaux"
+  }
 }
 ```
 
 :::warning
-Le secret de signature doit être stocké comme un secret. Ne l'exposez pas dans un navigateur ou dans un log.
+Le secret de signature ne s'affiche qu'une fois. Gardez-le comme un mot de passe : ne l'exposez pas dans un navigateur ou dans un log.
 :::
 
 ## Payload reçu
 
-Exemple de payload :
+Tous les événements ont la même enveloppe. Seul `data` change. Exemple pour une réponse LinkedIn :
 
 ```json
 {
-  "id": "evt_xxx",
-  "event": "job.completed",
+  "id": "evt_4d7e5526b7ee50dcbc6947364d0e45e3",
+  "event": "message.received",
   "api_version": "v1",
   "schema_version": "2026-05-11",
-  "created_at": "2026-05-11T10:30:00Z",
-  "timestamp": "2026-05-11T10:30:00Z",
+  "created_at": "2026-12-29T20:09:12.368712+00:00",
+  "timestamp": "2026-12-29T20:09:12.368712+00:00",
   "delivery": {
     "id": 123,
     "attempt": 1,
@@ -83,9 +92,17 @@ Exemple de payload :
     "email": "user@example.com"
   },
   "data": {
-    "job_id": "job_123",
-    "operation": "send_message",
-    "status": "completed"
+    "message": {
+      "id": 4821,
+      "type": "received",
+      "content": "Bonjour, votre offre m'intéresse. On en parle jeudi ?",
+      "sender_name": "Claire Martin",
+      "sender_linkedin_url": "https://www.linkedin.com/in/claire-martin",
+      "chat_id": "conversation-1",
+      "is_group": false,
+      "has_attachments": false,
+      "received_at": "2026-12-29T20:09:12.334008+00:00"
+    }
   }
 }
 ```
@@ -101,6 +118,54 @@ Identifiants importants :
 | `schema_version` | Version du schéma de payload |
 
 Si Yadulink retente une livraison, `id` reste identique. Utilisez-le pour dédupliquer côté client.
+
+### Contenu de `data` par événement
+
+| Événement | Contenu de `data` |
+| --- | --- |
+| `message.received` | `message` : le texte, la personne et son profil, comme ci-dessus |
+| `connection.accepted` | `contact` et `accepted_at` |
+| `lead.created` | `lead` et `list_id` |
+| `lead.status_changed` | `lead`, `old_status` et `new_status` |
+| `job.completed`, `job.failed`, `job.canceled` | Le job, comme dans [`GET /jobs/{job_id}`](/api/actions-et-jobs/) : `id`, `operation`, `status`, `result`, `error`, `credits`… |
+
+Une nouvelle relation :
+
+```json
+{
+  "contact": {
+    "full_name": "Claire Martin",
+    "linkedin_url": "https://www.linkedin.com/in/claire-martin",
+    "public_identifier": "claire-martin",
+    "profile_picture_url": "https://..."
+  },
+  "accepted_at": "2026-12-29T18:40:00+00:00"
+}
+```
+
+Un changement de statut :
+
+```json
+{
+  "lead": {
+    "id": 48213,
+    "full_name": "Claire Martin",
+    "first_name": "Claire",
+    "last_name": "Martin",
+    "position": "Head of Sales",
+    "company_name": "Acme Studio",
+    "location": "Lyon, France",
+    "link": "https://www.linkedin.com/in/claire-martin",
+    "status": "Intéressé",
+    "list_id": 512,
+    "created_at": "2026-12-29T09:30:00+00:00"
+  },
+  "old_status": "À contacter",
+  "new_status": "Intéressé"
+}
+```
+
+Les champs `email` et `phone` d'un lead sont présents mais toujours vides.
 
 ## Headers envoyés
 
@@ -156,24 +221,35 @@ function verifyYadulinkSignature({ rawBody, signatureHeader, secret }) {
     .update(signedPayload)
     .digest("hex");
 
-  if (signature.length !== expected.length) {
-    return false;
-  }
-
-  return crypto.timingSafeEqual(
-    Buffer.from(signature, "hex"),
-    Buffer.from(expected, "hex")
-  );
+  const received = Buffer.from(signature);
+  const computed = Buffer.from(expected);
+  return received.length === computed.length && crypto.timingSafeEqual(received, computed);
 }
+```
+
+Exemple Python :
+
+```python
+import hashlib
+import hmac
+
+
+def verify_yadulink_signature(raw_body: bytes, signature_header: str, secret: str) -> bool:
+    parts = dict(part.split("=", 1) for part in signature_header.split(",") if "=" in part)
+    signed_payload = parts.get("t", "").encode() + b"." + raw_body
+    expected = hmac.new(secret.encode(), signed_payload, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, parts.get("v1", ""))
 ```
 
 :::warning
 Vérifiez la signature sur le corps brut, avant parsing JSON. Si votre framework modifie le body avant vérification, la signature ne correspondra plus.
 :::
 
+Pour refuser une ancienne requête renvoyée par quelqu'un d'autre, comparez aussi `t` à l'heure actuelle : quelques minutes d'écart suffisent.
+
 ## Retries
 
-Yadulink retente automatiquement les erreurs temporaires :
+Votre outil a 30 secondes pour répondre avec un code `2xx`. Yadulink retente automatiquement les erreurs temporaires :
 
 - timeout ;
 - erreur réseau ;
@@ -191,7 +267,9 @@ Yadulink ne retente pas les erreurs considérées comme non récupérables :
 - HTTP `404` ;
 - HTTP `410`.
 
-La politique de retry utilise un backoff exponentiel jusqu'à 5 tentatives.
+Une redirection est aussi un échec : donnez l'adresse finale.
+
+Yadulink essaie 5 fois en tout, après 1, 2, 4 puis 8 minutes.
 
 ## Santé des webhooks
 
@@ -204,7 +282,7 @@ curl https://app.yadulink.com/api/v1/webhooks/health \
 
 Le payload expose les endpoints à surveiller, les compteurs d'échec et les dernières deliveries en erreur.
 
-Si un endpoint échoue trop souvent, Yadulink peut le désactiver automatiquement pour éviter une boucle d'échecs.
+Après 10 échecs de suite, Yadulink désactive l'endpoint pour éviter une boucle d'échecs. Une livraison réussie remet le compteur à zéro.
 
 Pour réactiver :
 
@@ -222,7 +300,7 @@ curl https://app.yadulink.com/api/v1/webhooks/456/test \
   -H "Authorization: Bearer yd_votre_cle_api"
 ```
 
-Yadulink envoie un événement `test`.
+Yadulink envoie un événement `test`. Il vérifie que votre adresse répond, sans exemple de message ni de lead.
 
 ## Rejouer une livraison
 
@@ -243,6 +321,10 @@ curl https://app.yadulink.com/api/v1/webhooks/456/deliveries/123/replay \
 
 Le replay garde le même `id` d'événement métier, ce qui permet de dédupliquer côté client.
 
-## n8n
+## n8n, Zapier et Make
 
-Avec le community node Yadulink, utilisez de préférence `Yadulink Trigger`. Il crée et supprime le webhook automatiquement quand le workflow est activé ou désactivé, et vérifie la signature HMAC.
+Pas de code à écrire : donnez à Yadulink l'adresse créée par le node Webhook de n8n, par Webhooks by Zapier ou par le module Webhooks de Make. Nos guides montrent chaque étape :
+
+- [Yadulink dans n8n](https://yadulink.com/integrations/n8n), avec des workflows à importer ;
+- [Yadulink dans Zapier](https://yadulink.com/integrations/zapier) ;
+- [Yadulink dans Make](https://yadulink.com/integrations/make).

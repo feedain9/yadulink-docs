@@ -80,7 +80,7 @@ Scopes limit what a key can do. When an endpoint requires a scope the key does n
 | Sync leads | `leads:read`, `leads:write`, `lists:read` |
 | Create lists | `lists:read`, `lists:write` |
 | Use n8n broadly | `n8n_full` preset |
-| Receive and manage webhooks | `webhooks:manage` |
+| Receive and manage webhooks | `webhooks:manage`, plus `messages:read` for LinkedIn replies |
 | Run LinkedIn actions | `jobs:write` plus the action scope involved |
 
 ## Test a key
@@ -141,7 +141,7 @@ curl https://app.yadulink.com/api/v1/leads \
     "full_name": "Ada Lovelace",
     "company_name": "Analytical Engines",
     "position": "Founder",
-    "linkedin_url": "https://www.linkedin.com/in/example"
+    "link": "https://www.linkedin.com/in/example"
   }'
 ```
 
