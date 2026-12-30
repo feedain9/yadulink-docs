@@ -47,6 +47,7 @@ Chaque réponse porte un en-tête `X-Request-ID`. Conservez-le : c'est l'identif
 | `action_queue_full` | Plus de place dans les 7 jours pour cette action LinkedIn | Attendre ou réduire le volume |
 | `action_already_planned` | La même action est déjà prévue pour cette personne | Rien à faire, ou annuler la première |
 | `send_connection_request_already_done`, `send_message_already_done` | Personne déjà invitée ou déjà contactée | Ajouter `if_refused` ou `if_contacted`, voir [Actions et jobs](/api/actions-et-jobs/) |
+| `profile_target_required` | L'adresse d'un profil LinkedIn manque ou n'est pas la bonne | Envoyer une adresse `linkedin.com/in/…`, ou ajouter `if_refused` |
 | `linkedin_account_required` | LinkedIn n'est pas connecté | Reconnecter LinkedIn dans Yadulink |
 | `idempotency_key_reused` | Même clé d'idempotence utilisée avec un payload différent | Générer une clé différente |
 | `public_action_jobs_disabled` | Jobs d'action temporairement indisponibles | Réessayer plus tard |
