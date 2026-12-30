@@ -35,7 +35,7 @@
     },
     {
       "name": "Lists",
-      "description": "Lead lists: the containers a sequence is run against."
+      "description": "Lead lists, the containers a sequence is run against, and the statuses a lead can have."
     },
     {
       "name": "Leads",
@@ -1903,7 +1903,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -2226,7 +2226,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -2401,7 +2401,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -2683,7 +2683,146 @@
           }
         },
         "x-yadulink-required-scopes": [
-          "leads:read"
+          "lists:read"
+        ]
+      }
+    },
+    "/statuses": {
+      "get": {
+        "operationId": "get_statuses",
+        "summary": "List the lead statuses of the account, in the order of its board.",
+        "description": "List the lead statuses of the account, in the order of its board.",
+        "tags": [
+          "Lists"
+        ],
+        "security": [
+          {
+            "bearerApiKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation id for this call, echoed on every response and stored with the API key usage log. Send your own value to keep it end to end; quote it to support.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Deprecation": {
+                "description": "Present only when this operation is scheduled for removal, per the published deprecation policy. (RFC 9745)",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sunset": {
+                "description": "Present only when this operation is scheduled for removal, per the published deprecation policy. Removal date as an HTTP-date (RFC 8594).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request; error.code names the exact cause.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge, e.g. Bearer realm=\"yadulink-api\", error=\"invalid_token\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope (error.code insufficient_scope) or account-level restriction.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found (error.code not_found).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. Respect Retry-After and the RateLimit headers to self-throttle.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "IETF ratelimit structured field (remaining requests and reset delay).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "IETF ratelimit policy (quota and window).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error (error.code internal_error); safe to retry writes with the same Idempotency-Key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-yadulink-required-scopes": [
+          "lists:read"
         ]
       }
     },
@@ -2718,6 +2857,68 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
+            }
+          },
+          {
+            "name": "list_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "linkedin_url",
+            "in": "query",
+            "required": false,
+            "description": "Address of a LinkedIn profile, however it is written.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Words of the name, the company or the position.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "full_name",
+                "company_name",
+                "status"
+              ],
+              "default": "created_at"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
             }
           }
         ],
@@ -2878,13 +3079,75 @@
             }
           },
           {
+            "name": "list_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "linkedin_url",
+            "in": "query",
+            "required": false,
+            "description": "Address of a LinkedIn profile, however it is written.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Words of the name, the company or the position.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "full_name",
+                "company_name",
+                "status"
+              ],
+              "default": "created_at"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            }
+          },
+          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -3355,7 +3618,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -3530,7 +3793,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -4107,7 +4370,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -4277,7 +4540,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -4887,7 +5150,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -5197,7 +5460,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -5367,7 +5630,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -5537,7 +5800,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -5715,7 +5978,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Prevents duplicate side effects when retrying a request."
+            "description": "Prevents duplicate side effects when retrying a request. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -7934,7 +8197,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required for LinkedIn action mutations. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused."
+            "description": "Required for LinkedIn action mutations. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -8268,7 +8531,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required for LinkedIn action mutations. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused."
+            "description": "Required for LinkedIn action mutations. Reuse the same value only when retrying the exact same request; a different payload returns idempotency_key_reused. A refused request did nothing and leaves the value free: send it again later, or corrected."
           }
         ],
         "responses": {
@@ -10509,6 +10772,33 @@
               },
               "execution": {
                 "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "description": "`planned` when Yadulink chose the time of the action, `skipped` when nothing was created (`if_refused`)."
+                  },
+                  "planned_for": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time",
+                    "description": "When the action leaves. It can still move later, never earlier."
+                  },
+                  "time_zone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Why the action does not leave now."
+                  }
+                },
                 "additionalProperties": true
               }
             },
@@ -10631,7 +10921,7 @@
             "company_name": "Analytical Engines",
             "position": "Founder",
             "link": "https://www.linkedin.com/in/example",
-            "email": "ada@example.com"
+            "if_exists": "keep"
           }
         ],
         "required": [
@@ -10657,19 +10947,44 @@
           "position": {
             "type": "string"
           },
+          "location": {
+            "type": "string"
+          },
           "link": {
             "type": "string",
-            "format": "uri"
+            "format": "uri",
+            "description": "Address of the LinkedIn profile."
           },
-          "email": {
+          "note": {
+            "type": "string"
+          },
+          "status": {
             "type": "string",
-            "format": "email"
+            "description": "Name of a status of the account, as listed by GET /statuses."
           },
-          "phone": {
-            "type": "string"
+          "enroll_in_active_sequence": {
+            "type": "boolean",
+            "default": true,
+            "description": "Send the new lead through the active sequence of its list."
           },
-          "source": {
-            "type": "string"
+          "if_exists": {
+            "type": "string",
+            "enum": [
+              "create",
+              "update",
+              "keep"
+            ],
+            "default": "create",
+            "description": "What to do when the list already has this LinkedIn address: add a second lead, write the filled fields on the first one, or leave it as it is. The answer then carries `meta.already_in_list`. `update` and `keep` need the address of a profile in `link` (linkedin.com/in/…)."
+          },
+          "if_refused": {
+            "type": "string",
+            "enum": [
+              "error",
+              "skip"
+            ],
+            "default": "error",
+            "description": "What to answer when this person cannot be added (no address of a LinkedIn profile, asked not to be contacted): an error, or a 200 with `data` null and `meta.skipped`, whose `meta.reason` holds the code. Nothing is created and no credit is used either way."
           }
         }
       },
@@ -10691,25 +11006,34 @@
           "position": {
             "type": "string"
           },
+          "location": {
+            "type": "string"
+          },
           "link": {
             "type": "string",
-            "format": "uri"
+            "format": "uri",
+            "description": "Address of the LinkedIn profile."
           },
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "phone": {
+          "note": {
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "Name of a status of the account, as listed by GET /statuses."
+          },
+          "list_id": {
+            "type": "integer",
+            "description": "Move the lead to this list."
+          },
+          "enroll_in_active_sequence": {
+            "type": "boolean",
+            "description": "Send the lead through the active sequence of its list, or take it out. A lead that moves to another list joins the active sequence of that list, unless this is `false`."
           }
         }
       },
       "ActionJobCreateRequest": {
         "type": "object",
-        "description": "Identify the target with one of lead_id, profile_id, provider_id, public_identifier or profile_url; lead_id is the most stable. `message`, `note` and `comment` apply to the operation that needs them.",
+        "description": "Identify the target with one of lead_id, profile_id, provider_id, public_identifier or profile_url; lead_id is the most stable. `message`, `note` and `comment` apply to the operation that needs them. Yadulink gives each action a time within the account's working hours and daily limits: the answer tells it in `data.execution`, and the action is refused at once when LinkedIn would refuse it.",
         "examples": [
           {
             "lead_id": 123
@@ -10740,11 +11064,33 @@
             "type": "string",
             "format": "uri"
           },
+          "chat_id": {
+            "type": "string",
+            "description": "For `send_message`: write in this conversation instead of naming a person."
+          },
           "post_id": {
             "type": "string"
           },
           "message": {
             "type": "string"
+          },
+          "if_contacted": {
+            "type": "string",
+            "enum": [
+              "refuse",
+              "reply"
+            ],
+            "default": "refuse",
+            "description": "For `send_message` to a person the account already wrote to: refuse (`send_message_already_done`), or go on with their conversation. The note of an accepted invitation counts as a message."
+          },
+          "if_refused": {
+            "type": "string",
+            "enum": [
+              "error",
+              "skip"
+            ],
+            "default": "error",
+            "description": "What to answer when the action cannot be done for this person, conversation or post (already invited, already contacted, excluded, already planned, no LinkedIn profile): an error, or a 200 whose `data.execution.mode` is `skipped`, with the code in `reason`. Nothing is created and no credit is used either way."
           },
           "note": {
             "type": "string"
