@@ -12,7 +12,7 @@ Dans Make, les modules Yadulink sont en anglais.
 
 ## Connecter Yadulink à Make
 
-1. Dans Yadulink, ouvrez **[Intégrations > Make](https://app.yadulink.com/integrations/make)**.
+1. Dans Yadulink, ouvrez **[Intégrations > Make](https://app.yadulink.com/signin?next=/integrations/make)**.
 2. Cliquez sur **Installer dans Make**, choisissez votre organisation et confirmez.
 3. Revenez dans Yadulink, cliquez sur **Créer la clé** et copiez-la. Yadulink ne l'affiche qu'une fois.
 4. Dans Make, ajoutez un module Yadulink à un scénario, cliquez sur **Create a connection** et collez la clé.
@@ -63,8 +63,8 @@ Si la personne vous écrit avant le départ du message, il n'est pas envoyé.
 
 Par exemple, vous avez déjà invité cette personne, ou son profil LinkedIn manque. Le scénario continue quand même, et **Explanation** donne la raison. Aucun crédit n'est utilisé.
 
-- Pour une action LinkedIn, **Status** vaut `skipped`.
-- Pour **Create or update a contact**, **Skipped** vaut `true` et **Contact ID** est vide. Si le module suivant a besoin de cet ID, ajoutez un filtre entre les deux : **Contact ID**, avec la condition **Exists**.
+- Pour **Create or update a contact**, **Skipped** vaut `true` et **Contact ID** est vide.
+- Pour une action LinkedIn, **Status** vaut `skipped`. C'est aussi le cas quand **Contact ID** est vide : vous n'avez pas besoin d'ajouter un filtre.
 
 Pour recevoir une erreur à la place, ouvrez les réglages avancés du module et changez **If Yadulink refuses the action** ou **If Yadulink refuses the contact**.
 
@@ -74,8 +74,9 @@ Pour recevoir une erreur à la place, ouvrez les réglages avancés du module et
 
 1. **Google Sheets** : le scénario démarre à chaque nouvelle ligne, avec un nom et un profil LinkedIn.
 2. **Create or update a contact** : choisissez la liste, puis reliez le nom et le profil.
-3. Un filtre : **Contact ID**, avec la condition **Exists**. Une ligne sans profil LinkedIn s'arrête là.
-4. **Send an invitation** : choisissez la personne par **Contact ID**, avec l'ID donné par l'étape 2.
+3. **Send an invitation** : choisissez la personne par **Contact ID**, avec l'ID donné par l'étape 2.
+
+Une ligne sans profil LinkedIn est ignorée, et le scénario continue avec la suivante.
 
 ### Prévenir votre équipe d'une réponse
 

@@ -25,7 +25,7 @@ An API key does not replace the Yadulink subscription. If the subscription lapse
 
 For n8n, go through **Integrations > n8n** instead: that page creates a key with the `n8n_full` preset and fills in the base URL for you.
 
-For Make, go through **[Integrations > Make](https://app.yadulink.com/integrations/make)**: that page creates a key that has all the rights it needs and does not expire.
+For Make, go through **[Integrations > Make](https://app.yadulink.com/signin?next=/integrations/make)**: that page creates a key that has all the rights it needs and does not expire.
 
 An existing key can be renamed and re-scoped from **Manage** without changing its value. **Renew the value** generates a new secret and invalidates the old one immediately.
 

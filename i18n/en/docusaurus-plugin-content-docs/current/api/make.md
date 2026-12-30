@@ -10,7 +10,7 @@ With Make, your other tools add contacts to Yadulink and ask for LinkedIn action
 
 ## Connect Yadulink to Make
 
-1. In Yadulink, open **[Integrations > Make](https://app.yadulink.com/integrations/make)**.
+1. In Yadulink, open **[Integrations > Make](https://app.yadulink.com/signin?next=/integrations/make)**.
 2. Click **Install in Make**, choose your organization and confirm.
 3. Go back to Yadulink, click **Create the key** and copy it. Yadulink shows it only once.
 4. In Make, add a Yadulink module to a scenario, click **Create a connection** and paste the key.
@@ -61,8 +61,8 @@ If the person writes to you before the message leaves, it is not sent.
 
 For example, you have already invited this person, or their LinkedIn profile is missing. The scenario continues all the same, and **Explanation** gives the reason. No credit is used.
 
-- For a LinkedIn action, **Status** is `skipped`.
-- For **Create or update a contact**, **Skipped** is `true` and **Contact ID** is empty. If the next module needs this ID, add a filter between the two: **Contact ID**, with the condition **Exists**.
+- For **Create or update a contact**, **Skipped** is `true` and **Contact ID** is empty.
+- For a LinkedIn action, **Status** is `skipped`. This also happens when **Contact ID** is empty: you do not need to add a filter.
 
 To get an error instead, open the advanced settings of the module and change **If Yadulink refuses the action** or **If Yadulink refuses the contact**.
 
@@ -72,8 +72,9 @@ To get an error instead, open the advanced settings of the module and change **I
 
 1. **Google Sheets**: the scenario starts at each new row, with a name and a LinkedIn profile.
 2. **Create or update a contact**: choose the list, then map the name and the profile.
-3. A filter: **Contact ID**, with the condition **Exists**. A row without a LinkedIn profile stops there.
-4. **Send an invitation**: choose the person by **Contact ID**, with the ID given by step 2.
+3. **Send an invitation**: choose the person by **Contact ID**, with the ID given by step 2.
+
+A row without a LinkedIn profile is skipped, and the scenario continues with the next one.
 
 ### Tell your team about an answer
 

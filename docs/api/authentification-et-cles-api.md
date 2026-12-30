@@ -25,7 +25,7 @@ Une clé API ne remplace pas l'abonnement Yadulink. Si l'abonnement n'est plus a
 
 Pour n8n, passez plutôt par **Integrations > n8n** : la page crée une clé avec le preset `n8n_full` et la Base URL déjà renseignée.
 
-Pour Make, passez par **[Intégrations > Make](https://app.yadulink.com/integrations/make)** : la page crée une clé qui a tous les droits nécessaires et n'expire pas.
+Pour Make, passez par **[Intégrations > Make](https://app.yadulink.com/signin?next=/integrations/make)** : la page crée une clé qui a tous les droits nécessaires et n'expire pas.
 
 Une clé existante se renomme et se re-scope depuis **Gérer** sans changer sa valeur. **Renouveler la valeur** génère un nouveau secret et invalide l'ancien immédiatement.
 
