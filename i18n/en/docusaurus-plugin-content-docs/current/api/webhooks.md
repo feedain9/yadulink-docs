@@ -339,8 +339,8 @@ A replay keeps the same business event `id`, so your deduplication still holds.
 
 ## n8n, Zapier and Make
 
-No code to write: give Yadulink the address created by the Webhook node of n8n, by Webhooks by Zapier or by the Webhooks module of Make. Our guides show every step:
+No code to write. In Make, the Yadulink app creates and deletes the webhook for you. Elsewhere, give Yadulink the address created by the Webhook node of n8n or by Webhooks by Zapier. Our guides show every step:
 
 - [Yadulink in n8n](https://yadulink.com/en/integrations/n8n), with workflows to import;
 - [Yadulink in Zapier](https://yadulink.com/en/integrations/zapier);
-- [Yadulink in Make](https://yadulink.com/en/integrations/make).
+- [Yadulink in Make](/api/make/).
