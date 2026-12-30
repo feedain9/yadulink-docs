@@ -203,7 +203,7 @@ In a workflow, an error often stops everything else. Add `"if_refused": "skip"` 
 }
 ```
 
-Either way, nothing is created and no credit is used.
+Either way, nothing is created, no credit is used and the idempotency key stays free: complete the contact, then send the same request again.
 
 ## Write to a person you have already contacted
 

@@ -203,7 +203,7 @@ Dans un workflow, une erreur arrête souvent tout le reste. Ajoutez `"if_refused
 }
 ```
 
-Dans les deux cas, rien n'est créé et aucun crédit n'est utilisé.
+Dans les deux cas, rien n'est créé, aucun crédit n'est utilisé et la clé d'idempotence reste libre : complétez le contact, puis renvoyez la même demande.
 
 ## Écrire à une personne déjà contactée
 
