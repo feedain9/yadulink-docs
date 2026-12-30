@@ -175,7 +175,7 @@ Yadulink cherche une place dans les 7 jours. S'il n'y en a plus, l'API répond `
 
 ## Quand une personne ne peut pas être contactée
 
-Une personne déjà invitée, déjà contactée ou exclue de vos contacts est refusée. Par défaut, l'API renvoie une erreur :
+Une personne déjà invitée, déjà contactée, exclue de vos contacts ou sans profil LinkedIn est refusée. Par défaut, l'API renvoie une erreur :
 
 | Code | Sens |
 | --- | --- |
@@ -184,6 +184,7 @@ Une personne déjà invitée, déjà contactée ou exclue de vos contacts est re
 | `action_already_planned` | La même action est déjà prévue |
 | `person_excluded` | Vous avez exclu cette personne de vos contacts |
 | `person_opted_out` | Cette personne a demandé à ne plus être contactée |
+| `profile_target_required` | L'adresse de son profil LinkedIn manque ou n'est pas la bonne |
 
 Dans un workflow, une erreur arrête souvent tout le reste. Ajoutez `"if_refused": "skip"` pour recevoir une réponse `200` à la place, avec le même code dans `reason` :
 

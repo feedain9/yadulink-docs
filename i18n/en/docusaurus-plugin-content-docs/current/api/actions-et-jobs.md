@@ -175,7 +175,7 @@ Yadulink looks for a place in the next 7 days. When there is none left, the API 
 
 ## When a person cannot be contacted
 
-A person you have already invited, already written to, or excluded from your contacts is refused. By default, the API returns an error:
+A person you have already invited, already written to or excluded from your contacts, or who has no LinkedIn profile, is refused. By default, the API returns an error:
 
 | Code | Meaning |
 | --- | --- |
@@ -184,6 +184,7 @@ A person you have already invited, already written to, or excluded from your con
 | `action_already_planned` | The same action is already planned |
 | `person_excluded` | You excluded this person from your contacts |
 | `person_opted_out` | This person asked not to be contacted any more |
+| `profile_target_required` | The address of their LinkedIn profile is missing or is not the right one |
 
 In a workflow, an error often stops everything else. Add `"if_refused": "skip"` to get a `200` response instead, with the same code in `reason`:
 
