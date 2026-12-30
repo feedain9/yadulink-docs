@@ -6,7 +6,7 @@ description: Comprendre l'API Yadulink, son versioning, son modèle de crédits,
 
 # API Yadulink
 
-L'API Yadulink permet de connecter Yadulink à vos outils internes, à n8n, à un CRM, à un produit métier ou à un système d'automatisation. Elle permet de lire vos données Yadulink, de synchroniser des leads, de lancer des actions LinkedIn sous forme de jobs et de recevoir des événements par webhook.
+L'API Yadulink permet de connecter Yadulink à vos outils internes, à n8n, à Make, à un CRM, à un produit métier ou à un système d'automatisation. Elle permet de lire vos données Yadulink, de synchroniser des leads, de lancer des actions LinkedIn sous forme de jobs et de recevoir des événements par webhook.
 
 L'accès API repose sur trois règles simples :
 
@@ -89,6 +89,7 @@ Le champ `error.code` est stable et peut être utilisé dans vos workflows n8n o
 | Jobs | Suivre, annuler et diagnostiquer les actions asynchrones |
 | Webhooks | Recevoir des événements `lead.*`, `job.*` et tester les livraisons |
 | n8n | Utiliser Yadulink depuis des workflows no-code ou low-code |
+| Make | Lancer un scénario quand une personne répond, demander des actions LinkedIn sans développer |
 
 ## Prérequis
 
@@ -152,4 +153,5 @@ Chaque réponse porte un en-tête `X-Request-ID`. Conservez-le dans vos logs : c
 - [Webhooks](/api/webhooks/)
 - [Limites et quotas](/api/limites-et-quotas/)
 - [Utiliser Yadulink dans n8n](/api/n8n/)
+- [Utiliser Yadulink dans Make](/api/make/)
 - [Référence OpenAPI générée](/api/reference/)

@@ -114,6 +114,7 @@ const sidebars = {
         'api/actions-et-jobs',
         'api/webhooks',
         'api/n8n',
+        'api/make',
         'api/limites-et-quotas',
         'api/erreurs-et-depannage',
         {

@@ -339,8 +339,8 @@ Le replay garde le même `id` d'événement métier, ce qui permet de dédupliqu
 
 ## n8n, Zapier et Make
 
-Pas de code à écrire : donnez à Yadulink l'adresse créée par le node Webhook de n8n, par Webhooks by Zapier ou par le module Webhooks de Make. Nos guides montrent chaque étape :
+Pas de code à écrire. Dans Make, l'application Yadulink crée et supprime le webhook pour vous. Ailleurs, donnez à Yadulink l'adresse créée par le node Webhook de n8n ou par Webhooks by Zapier. Nos guides montrent chaque étape :
 
 - [Yadulink dans n8n](https://yadulink.com/integrations/n8n), avec des workflows à importer ;
 - [Yadulink dans Zapier](https://yadulink.com/integrations/zapier) ;
-- [Yadulink dans Make](https://yadulink.com/integrations/make).
+- [Yadulink dans Make](/api/make/).
