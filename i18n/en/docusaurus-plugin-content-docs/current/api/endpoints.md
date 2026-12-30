@@ -164,7 +164,7 @@ In a workflow, one error often stops everything else. Add `"if_refused": "skip"`
 }
 ```
 
-`if_refused` also covers a person who asked not to be contacted any more (`person_opted_out`). In every case, nothing is created and no credit is used.
+`if_refused` also covers a person who asked not to be contacted any more (`person_opted_out`). In every case, nothing is created, no credit is used and the idempotency key stays free.
 
 Give the `status` by its name, as in `GET /statuses`. An unknown status is refused, with the list of the statuses of the account.
 

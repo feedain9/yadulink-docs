@@ -164,7 +164,7 @@ Dans un workflow, une erreur arrête souvent tout le reste. Ajoutez `"if_refused
 }
 ```
 
-`if_refused` sert aussi pour une personne qui a demandé à ne plus être contactée (`person_opted_out`). Dans tous les cas, rien n'est créé et aucun crédit n'est utilisé.
+`if_refused` sert aussi pour une personne qui a demandé à ne plus être contactée (`person_opted_out`). Dans tous les cas, rien n'est créé, aucun crédit n'est utilisé et la clé d'idempotence reste libre.
 
 Le `status` se donne par son nom, comme dans `GET /statuses`. Un statut inconnu est refusé, avec la liste des statuts du compte.
 
