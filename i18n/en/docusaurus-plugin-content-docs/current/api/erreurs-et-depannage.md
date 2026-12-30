@@ -47,6 +47,7 @@ Every response carries an `X-Request-ID` header. Keep it: it is what lets suppor
 | `action_queue_full` | No place left in the next 7 days for this LinkedIn action | Wait, or lower the volume |
 | `action_already_planned` | The same action is already planned for this person | Nothing to do, or cancel the first one |
 | `send_connection_request_already_done`, `send_message_already_done` | Person already invited or already contacted | Add `if_refused` or `if_contacted`, see [Actions and jobs](/api/actions-et-jobs/) |
+| `profile_target_required` | The address of a LinkedIn profile is missing or is not the right one | Send an address like `linkedin.com/in/…`, or add `if_refused` |
 | `linkedin_account_required` | LinkedIn is not connected | Reconnect LinkedIn in Yadulink |
 | `idempotency_key_reused` | Same idempotency key used with a different payload | Generate a different key |
 | `public_action_jobs_disabled` | Action jobs temporarily unavailable | Retry later |

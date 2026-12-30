@@ -148,6 +148,24 @@ curl https://app.yadulink.com/api/v1/leads \
 | `update` | Complète le lead existant avec les champs remplis |
 | `keep` | Laisse le lead existant tel quel |
 
+Avec `update` et `keep`, `link` doit être l'adresse d'un profil LinkedIn (`linkedin.com/in/…`). Sans elle, Yadulink ne peut pas reconnaître la personne et refuse le lead.
+
+Dans un workflow, une erreur arrête souvent tout le reste. Ajoutez `"if_refused": "skip"` pour recevoir à la place une réponse sans lead, avec la raison :
+
+```json
+{
+  "success": true,
+  "data": null,
+  "meta": {
+    "skipped": true,
+    "reason": "profile_target_required",
+    "explanation": "The address of a LinkedIn profile is required (linkedin.com/in/…): without it, Yadulink cannot tell whether this lead is already in the list"
+  }
+}
+```
+
+`if_refused` sert aussi pour une personne qui a demandé à ne plus être contactée (`person_opted_out`). Dans tous les cas, rien n'est créé et aucun crédit n'est utilisé.
+
 Le `status` se donne par son nom, comme dans `GET /statuses`. Un statut inconnu est refusé, avec la liste des statuts du compte.
 
 ### Recherche de leads
